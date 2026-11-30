@@ -1,4 +1,24 @@
-const STORAGE_KEY = 'dive_logs';
+// === 核心配置区 ===
+const CLOUD_ENV_ID = 'cloud1-d6g4d7apoc8f9db91'; // 请替换为环境ID，如 'prod-1a2b3c'
+const SERVICE_NAME = 'godiving';       // 请替换为你的云托管服务名
+
+// 调用云托管后端的封装函数
+const callBackend = async (path, method = 'GET', data = {}) => {
+  try {
+    const res = await wx.cloud.callContainer({
+      config: { env: CLOUD_ENV_ID },
+      path: path,
+      method: method,
+      header: { 'X-WX-SERVICE': SERVICE_NAME },
+      data: data
+    });
+    return res.data;
+  } catch (e) {
+    console.error('调用后端失败', e);
+    wx.showToast({ title: '网络请求失败', icon: 'none' });
+    return null;
+  }
+};
 
 Page({
   data: {
@@ -11,29 +31,24 @@ Page({
     recordCount: 0,
     showError: false,
     errorMsg: '',
-    
-    // 侧滑控制数据
     startX: 0,
     startY: 0
   },
 
-  onLoad() {
+  async onLoad() {
     const today = this.getTodayStr();
     let records = [];
 
-    try {
-      const stored = wx.getStorageSync(STORAGE_KEY);
-      if (stored) {
-        records = JSON.parse(stored);
-        if (!Array.isArray(records)) records = [];
-      }
-    } catch (e) {
-      console.warn('读取存储失败', e);
-      records = [];
+    // 1. 从后端获取数据
+    const res = await callBackend('/api/records', 'GET');
+    if (res && res.code === 0) {
+      records = res.data || [];
     }
 
+    // 2. 数据格式化处理
     records = records.map(r => {
       let dateRanges = r.dateRanges || [];
+      // 兼容旧数据格式
       if (!r.dateRanges) {
         if (r.startDate && r.endDate) {
           dateRanges = [{ start: r.startDate, end: r.endDate, count: 1 }];
@@ -58,25 +73,6 @@ Page({
       };
     });
 
-    if (records.length === 0) {
-      const sampleRanges = [
-        { start: '2026-10-22', end: '2026-11-26', count: 12 },
-        { start: '2025-04-05', end: '2025-04-05', count: 2 }
-      ];
-      records = [
-        { 
-          id: this.generateId(), 
-          location: '菲律宾·图巴塔哈', 
-          dateRanges: sampleRanges,
-          diveEntries: this.formatDiveEntries(sampleRanges),
-          totalCount: this.calcRecordTotal(sampleRanges),
-          offsetX: 0,
-          isMoving: false
-        }
-      ];
-      this.saveRecords(records);
-    }
-
     this.sortRecords(records);
     this.refreshTotals(records);
 
@@ -89,7 +85,7 @@ Page({
     });
   },
 
-  // --- 侧滑触摸事件 ---
+  // --- 侧滑触摸事件 (保持不变) ---
   touchStart(e) {
     const index = e.currentTarget.dataset.index;
     this.setData({
@@ -106,13 +102,11 @@ Page({
     const diffX = currentX - this.data.startX;
     const diffY = currentY - this.data.startY;
 
-    // 如果垂直位移大于水平位移，说明是在上下滑动页面，不拦截
     if (Math.abs(diffY) > Math.abs(diffX) && Math.abs(diffY) > 10) return;
 
     let offsetX = this.data.records[index].offsetX || 0;
     let newOffsetX = offsetX + diffX;
 
-    // 限制范围：不能往右滑出(>0)，左侧最大露出 120px (-120)
     if (newOffsetX > 0) newOffsetX = 0;
     if (newOffsetX < -120) newOffsetX = -120;
 
@@ -125,8 +119,6 @@ Page({
   touchEnd(e) {
     const index = e.currentTarget.dataset.index;
     let currentOffset = this.data.records[index].offsetX || 0;
-    
-    // 吸附逻辑：滑过一半就完全打开，否则弹回
     let targetOffset = currentOffset < -60 ? -120 : 0;
 
     this.setData({
@@ -135,7 +127,7 @@ Page({
     });
   },
 
-  // --- 核心业务逻辑 ---
+  // --- 核心业务逻辑 (保持不变) ---
   getTodayStr() {
     const today = new Date();
     const year = today.getFullYear();
@@ -212,17 +204,21 @@ Page({
     return records.reduce((sum, r) => sum + (r.totalCount || 0), 0);
   },
 
+  // --- 数据保存逻辑 (改为发送给后端) ---
   saveRecords(records) {
-    try {
-      const saveData = records.map(r => ({
-        id: r.id,
-        location: r.location,
-        dateRanges: r.dateRanges
-      }));
-      wx.setStorageSync(STORAGE_KEY, JSON.stringify(saveData));
-    } catch (e) {
-      console.warn('保存存储失败', e);
-    }
+    const saveData = records.map(r => ({
+      id: r.id,
+      location: r.location,
+      dateRanges: r.dateRanges
+    }));
+    
+    callBackend('/api/records', 'POST', { records: saveData }).then(res => {
+      if (res && res.code === 0) {
+        console.log('云端保存成功');
+      } else {
+        wx.showToast({ title: '保存失败，请检查网络', icon: 'none' });
+      }
+    });
   },
 
   onStartDateChange(e) {
@@ -295,7 +291,6 @@ Page({
       } else {
          this.showError('该日期已在记录中，已为您自动忽略');
       }
-
     } else {
       const newRanges = [{ start: startDate, end: endDate, count: count }];
       records.push({
