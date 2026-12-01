@@ -3,6 +3,7 @@ page {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   padding: 16rpx 12rpx 30rpx;
   box-sizing: border-box;
+  height: 100%; /* 新增：防止高度塌陷 */
 }
 
 /* 通用清除样式 */

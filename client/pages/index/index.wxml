@@ -75,7 +75,7 @@
         删除
       </view>
 
-      <!-- 前景内容：可以滑动的部分 -->
+      <!-- 前景内容：可以滑动的部分（这里使用 JS 逻辑，移除了 wxs 的绑定） -->
       <view class="swipe-content" 
             data-index="{{index}}"
             bindtouchstart="touchStart" 

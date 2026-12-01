@@ -1,6 +1,7 @@
 /* ========== 页面容器 ========== */
 .app-container {
   max-width: 750rpx;
+  min-height: 100vh; /* 新增：防止内容少时白屏 */
   margin: 0 auto;
   background-color: #ffffff;
   border-radius: 48rpx;
