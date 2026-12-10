@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "我的潜水证",
+  "navigationBarBackgroundColor": "#073B4C",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#F3F1E9",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark",
+  "usingComponents": {}
+}

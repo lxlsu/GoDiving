@@ -1,0 +1,262 @@
+<view class="home page-fade">
+  <view class="hero">
+    <view class="orbit orbit-a"></view>
+    <view class="orbit orbit-b"></view>
+    <view class="bubble bubble-a"></view>
+    <view class="bubble bubble-b"></view>
+    <view class="bubble bubble-c"></view>
+
+    <view
+      class="nav"
+      style="height: {{navTotalHeight}}px; padding-top: {{statusBarHeight}}px;"
+    >
+      <view class="nav-row" style="height: {{navBarHeight}}px;">
+        <view class="brand">
+          <view class="brand-mark">
+            <view class="brand-wave"></view>
+          </view>
+          <text class="brand-name">潜水日志</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="hero-main">
+      <view class="hero-top">
+        <view class="hero-copy">
+          <text class="eyebrow">DIVE LOG / {{currentYear}}</text>
+          <view class="total-line">
+            <text class="total-number">{{heroValue}}</text>
+            <text class="total-unit">{{heroUnit}}</text>
+          </view>
+          <text class="total-caption">{{heroCaption}}</text>
+        </view>
+
+        <view
+          class="cert-badge"
+          hover-class="cert-badge-hover"
+          bindtap="goCertificate"
+        >
+          <view class="cert-seal">
+            <text class="cert-seal-top">DIVE</text>
+            <text class="cert-seal-main">证</text>
+          </view>
+          <view class="cert-copy">
+            <text class="cert-name">我的潜水证</text>
+            <text class="cert-en">MY CERT</text>
+          </view>
+          <text class="cert-chevron">›</text>
+        </view>
+      </view>
+
+      <view class="hero-stats">
+        <view class="hero-stat">
+          <text class="hero-stat-value">{{stat1Value}}</text>
+          <text class="hero-stat-label">{{stat1Label}}</text>
+        </view>
+        <view class="hero-stat-line"></view>
+        <view class="hero-stat">
+          <text class="hero-stat-value">{{stat2Value}}</text>
+          <text class="hero-stat-label">{{stat2Label}}</text>
+        </view>
+        <view class="hero-stat-line"></view>
+        <view class="hero-stat">
+          <text class="hero-stat-value">{{stat3Value}}</text>
+          <text class="hero-stat-label">{{stat3Label}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="content">
+    <view class="utility-row">
+      <view class="utility-card" hover-class="utility-card-hover" bindtap="goProfile">
+        <text class="utility-kicker">DIVE PROFILE</text>
+        <text class="utility-title">潜水档案</text>
+      </view>
+      <view class="utility-card utility-card-plan" hover-class="utility-card-hover" bindtap="goPlan">
+        <text class="utility-kicker">DIVE PLANS</text>
+        <text class="utility-title">潜水计划</text>
+      </view>
+    </view>
+
+    <view class="type-tabs">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="type-tab {{activeType === item.key ? 'type-tab-active' : ''}}"
+        data-type="{{item.key}}"
+        bindtap="switchType"
+      >
+        <view class="type-tab-copy">
+          <text class="type-tab-name">{{item.label}}</text>
+          <text class="type-tab-en">{{item.en}}</text>
+        </view>
+        <text class="type-tab-count">{{item.count}}</text>
+      </view>
+    </view>
+
+    <view class="latest-strip">
+      <text class="latest-label">最近一次潜水</text>
+      <text class="latest-value">{{latestLabel || '还没有记录'}}</text>
+    </view>
+
+    <view class="section-head">
+      <view class="section-copy">
+        <text class="section-kicker">{{sectionKicker}} · {{sectionCount}} 次</text>
+        <text class="section-title">{{sectionTitle}}</text>
+      </view>
+      <view class="sort-options section-sort">
+        <view
+          class="sort-option {{(activeType === 'scuba' ? scubaSort : freediveSort) === 'time' ? 'sort-option-active' : ''}}"
+          data-sort="time"
+          bindtap="switchSort"
+        >按时间</view>
+        <view
+          class="sort-option {{(activeType === 'scuba' ? scubaSort : freediveSort) === 'location' ? 'sort-option-active' : ''}}"
+          data-sort="location"
+          bindtap="switchSort"
+        >按地点</view>
+      </view>
+    </view>
+
+    <view wx:if="{{error}}" class="error-card">
+      <view class="error-mark">!</view>
+      <view class="error-copy">
+        <text class="error-title">日志暂时没有浮出水面</text>
+        <text class="error-desc">{{error}}</text>
+      </view>
+      <view class="error-retry" bindtap="retry">重试</view>
+    </view>
+
+    <view wx:if="{{loading && !loaded}}" class="skeleton-list">
+      <view class="skeleton-head"></view>
+      <view class="skeleton-card" wx:for="{{skeletons}}" wx:key="*this">
+        <view class="skeleton-tile"></view>
+        <view class="skeleton-body">
+          <view class="skeleton-line skeleton-line-lg"></view>
+          <view class="skeleton-line"></view>
+        </view>
+      </view>
+    </view>
+
+    <view
+      wx:if="{{loaded && !error && sections.length === 0}}"
+      class="empty-state"
+    >
+      <view class="empty-visual">
+        <view class="empty-ring empty-ring-a"></view>
+        <view class="empty-ring empty-ring-b"></view>
+        <view class="empty-ring empty-ring-c"></view>
+        <view class="empty-core"></view>
+      </view>
+      <text class="empty-title">{{emptyTitle}}</text>
+      <view class="empty-desc">
+        <text>{{emptyDescLine1}}</text>
+        <text>{{emptyDescLine2}}</text>
+      </view>
+      <view class="empty-button" bindtap="goAdd">记录第一次下潜</view>
+    </view>
+
+    <view wx:if="{{sections.length > 0}}" class="month-list">
+      <block
+        wx:for="{{sections}}"
+        wx:key="key"
+        wx:for-item="section"
+      >
+        <view class="month-head">
+          <text class="month-title">{{section.title}}</text>
+          <view class="month-meta">
+            <text class="month-count">{{section.diveCount || section.count}} 次下潜</text>
+            <text wx:if="{{(activeType === 'scuba' && scubaSort === 'location') || (activeType === 'freedive' && freediveSort === 'location')}}" class="month-latest">最近 {{section.latestLabel}}</text>
+          </view>
+        </view>
+
+        <view
+          class="log-card {{log.diveType === 'freedive' ? 'log-card-free' : ''}}"
+          wx:for="{{section.items}}"
+          wx:key="id"
+          wx:for-item="log"
+          hover-class="log-card-hover"
+          data-id="{{log.id}}"
+          bindtap="goDetail"
+        >
+          <view class="date-tile {{log.diveType === 'freedive' ? 'date-tile-free' : ''}}">
+            <text class="date-day">{{log.day}}</text>
+            <text class="date-week">{{log.weekday}}</text>
+          </view>
+          <view class="log-body">
+            <view class="log-location-row">
+              <text class="log-location">{{log.displayLocation}}</text>
+              <text wx:if="{{log.storageMode === 'local'}}" class="local-storage-badge">本地</text>
+            </view>
+            <view class="log-meta">
+              <view class="map-dot"></view>
+              <text class="log-date">{{log.dateLabel}}</text>
+              <block wx:if="{{log.diveType === 'freedive'}}">
+                <text class="meta-dot">·</text>
+                <text class="free-metric">{{log.distanceLabel}}</text>
+                <block wx:if="{{log.underwaterTimeLabel}}">
+                  <text class="meta-dot">·</text>
+                  <text class="free-metric">水下 {{log.underwaterTimeLabel}}</text>
+                </block>
+                <block wx:if="{{log.durationLabel}}">
+                  <text class="meta-dot">·</text>
+                  <text class="free-metric">最长 {{log.durationLabel}}</text>
+                </block>
+                <text class="meta-dot">·</text>
+                <text class="free-metric">{{log.diveCountLabel}}</text>
+                <block wx:if="{{log.waterType}}">
+                  <text class="meta-dot">·</text>
+                  <text class="free-metric">{{log.waterType}}</text>
+                </block>
+              </block>
+              <block wx:else>
+                <text wx:if="{{log.timeLabel}}" class="meta-dot">·</text>
+                <text wx:if="{{log.timeLabel}}" class="log-time">{{log.timeLabel}}</text>
+                <text class="meta-dot">·</text>
+                <text class="bottle-pill">{{log.bottleCount}} 瓶</text>
+                <block wx:if="{{log.waterTempLabel}}">
+                  <text class="meta-dot">·</text>
+                  <text class="free-metric">{{log.waterTempLabel}}</text>
+                </block>
+                <block wx:if="{{log.siteCountLabel}}">
+                  <text class="meta-dot">·</text>
+                  <text class="free-metric">{{log.siteCountLabel}}</text>
+                </block>
+              </block>
+            </view>
+          </view>
+          <text class="log-chevron">›</text>
+        </view>
+      </block>
+    </view>
+
+    <view wx:if="{{sections.length > 0}}" class="sync-note">
+      <view class="sync-dot"></view>
+      <text>记录保存在你选择的云数据库或本机</text>
+    </view>
+
+    <view class="export-entry" bindtap="exportLogs">
+      <view class="export-entry-main">
+        <text class="export-entry-kicker">EXPORT</text>
+        <text class="export-entry-title">{{exporting ? '正在导出…' : '导出潜水记录'}}</text>
+      </view>
+      <text class="export-entry-arrow">↓</text>
+    </view>
+
+    <view class="feedback-entry" bindtap="goFeedback">
+      <view class="feedback-entry-main">
+        <text class="feedback-entry-kicker">FEEDBACK</text>
+        <text class="feedback-entry-title">意见反馈</text>
+      </view>
+      <text class="feedback-entry-arrow">→</text>
+    </view>
+
+    <view class="bottom-space"></view>
+  </view>
+
+  <view class="fab" hover-class="fab-hover" bindtap="goAdd">
+    <text class="fab-plus">＋</text>
+    <text class="fab-text">记录新潜水</text>
+  </view>
+</view>

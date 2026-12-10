@@ -1,0 +1,24 @@
+{
+  "name": "dive-log-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "潜水日志微信小程序后端：Express + MySQL",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node src/index.js",
+    "check": "node tests/check.js",
+    "test:api": "node tests/api-check.js",
+    "test": "node tests/check.js && node tests/api-check.js"
+  },
+  "engines": {
+    "node": ">=12.13"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "multer": "2.0.2",
+    "mysql2": "3.2.0"
+  }
+}

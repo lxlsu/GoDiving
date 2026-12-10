@@ -1,0 +1,492 @@
+<view class="plan-page page-fade">
+  <view class="plan-hero">
+    <view class="hero-line"></view>
+    <text class="plan-kicker">NEXT DIVE</text>
+    <text class="plan-title">下一次潜水</text>
+    <text class="plan-sub">把目的地、往返时间、潜店和费用先记下来。</text>
+  </view>
+
+  <view wx:if="{{!loading && autoSaveStatus}}" class="autosave-status autosave-{{autoSaveStatus}}">
+    <view class="autosave-dot"></view>
+    <text wx:if="{{autoSaveStatus === 'saving'}}">正在自动保存…</text>
+    <text wx:elif="{{autoSaveStatus === 'saved'}}">已自动保存 {{lastSavedLabel}}</text>
+    <text wx:elif="{{autoSaveStatus === 'waiting'}}">填写目的地后自动保存</text>
+    <text wx:else>自动保存失败，请点下方保存重试</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-block">
+    <view class="loading-ring"></view>
+    <text>正在读取潜水计划…</text>
+  </view>
+
+  <block wx:else>
+    <view class="plan-storage-mode">
+      <view class="plan-storage-copy">
+        <text class="plan-storage-label">保存到</text>
+        <text class="plan-storage-hint">{{storageMode === 'local' ? '只保存在本机，不上传云端' : '保存到微信云数据库'}}</text>
+      </view>
+      <view wx:if="{{!planId}}" class="plan-storage-toggle">
+        <view
+          class="plan-storage-option {{storageMode === 'cloud' ? 'plan-storage-active' : ''}}"
+          data-mode="cloud"
+          bindtap="onStorageModeChange"
+        >云存储</view>
+        <view
+          class="plan-storage-option {{storageMode === 'local' ? 'plan-storage-active' : ''}}"
+          data-mode="local"
+          bindtap="onStorageModeChange"
+        >本地</view>
+      </view>
+      <text wx:else class="plan-storage-locked">{{storageMode === 'local' ? '本地' : '云存储'}}</text>
+    </view>
+
+    <view wx:if="{{loadError}}" class="inline-error">
+      <text class="inline-error-title">计划暂时无法读取</text>
+      <text class="inline-error-desc">{{loadError}}</text>
+    </view>
+
+    <view class="form-card">
+      <view class="field">
+        <text class="field-label field-label-strong">目的地</text>
+        <input
+          class="text-input destination-input"
+          value="{{destination}}"
+          data-field="destination"
+          maxlength="100"
+          placeholder="例如：菲律宾 · 图巴塔哈"
+          placeholder-class="input-placeholder"
+          bindinput="onFieldInput"
+        />
+      </view>
+
+      <view class="section-label">
+        <text class="section-label-main">往返时间</text>
+        <text class="section-label-en">TRAVEL WINDOW</text>
+      </view>
+
+      <view class="trip-card">
+        <view class="trip-head">
+          <text class="trip-title">去程</text>
+          <text class="trip-en">DEPARTURE</text>
+        </view>
+        <view class="trip-row">
+          <picker
+            class="trip-picker trip-picker-date"
+            mode="date"
+            value="{{departDate}}"
+            start="{{today}}"
+            end="2100-12-31"
+            bindchange="onDepartDateChange"
+          >
+            <text class="trip-label">日期</text>
+            <text class="trip-value">{{departDate}}</text>
+          </picker>
+          <picker
+            class="trip-picker trip-picker-time"
+            mode="time"
+            value="{{departTime}}"
+            bindchange="onDepartTimeChange"
+          >
+            <text class="trip-label">时间</text>
+            <text class="trip-value">{{departTime}}</text>
+          </picker>
+        </view>
+      </view>
+
+      <view class="trip-card trip-card-return">
+        <view class="trip-head">
+          <text class="trip-title">返程</text>
+          <text class="trip-en">RETURN</text>
+        </view>
+        <view class="trip-row">
+          <picker
+            class="trip-picker trip-picker-date"
+            mode="date"
+            value="{{returnDate}}"
+            start="{{departDate}}"
+            end="2100-12-31"
+            bindchange="onReturnDateChange"
+          >
+            <text class="trip-label">日期</text>
+            <text class="trip-value">{{returnDate}}</text>
+          </picker>
+          <picker
+            class="trip-picker trip-picker-time"
+            mode="time"
+            value="{{returnTime}}"
+            bindchange="onReturnTimeChange"
+          >
+            <text class="trip-label">时间</text>
+            <text class="trip-value">{{returnTime}}</text>
+          </picker>
+        </view>
+      </view>
+
+      <view class="field field-shop">
+        <text class="field-label field-label-strong">潜店</text>
+        <input
+          class="text-input shop-input"
+          value="{{shop}}"
+          data-field="shop"
+          maxlength="100"
+          placeholder="潜店或船宿名称"
+          placeholder-class="input-placeholder"
+          bindinput="onFieldInput"
+        />
+      </view>
+    </view>
+
+    <view class="form-card prep-card">
+      <view class="section-label">
+        <text class="section-label-main">航班与行前准备</text>
+        <text class="section-label-en">FLIGHT & PREP</text>
+      </view>
+
+      <view class="prep-divider prep-divider-first">
+        <text class="prep-title">航班信息</text>
+        <text class="prep-en">FLIGHTS</text>
+      </view>
+
+      <scroll-view class="flight-table-scroll" scroll-x>
+        <view class="flight-table">
+          <view class="flight-table-head">
+            <text class="ft-cell ft-no">航班号</text>
+            <view class="ft-cell ft-endpoint ft-endpoint-head">
+              <text>出发</text>
+              <text class="ft-header-sub">（当地时间）</text>
+            </view>
+            <view class="ft-cell ft-endpoint ft-endpoint-arrival ft-endpoint-head">
+              <text>抵达</text>
+              <text class="ft-header-sub">（当地时间）</text>
+            </view>
+            <text class="ft-cell ft-duration">飞行时间</text>
+          </view>
+
+          <view class="flight-swipe" wx:for="{{flights}}" wx:key="key">
+            <view class="flight-delete" data-index="{{index}}" catchtap="removeFlight">删除</view>
+            <view
+              class="flight-table-row flight-swipe-row"
+              style="transform: translateX({{item.swipeOffset}}px);"
+              data-index="{{index}}"
+              bindtouchstart="onFlightTouchStart"
+              bindtouchmove="onFlightTouchMove"
+              bindtouchend="onFlightTouchEnd"
+              bindtouchcancel="onFlightTouchEnd"
+            >
+            <view class="ft-cell ft-no ft-flight-cell">
+              <view
+                class="ft-carrier-picker"
+                data-index="{{index}}"
+                bindtap="openAirlinePicker"
+              >
+                <text class="ft-airline-text {{item.airline ? '' : 'ft-place-empty'}}">{{item.airline || '航空公司'}}</text>
+              </view>
+              <view
+                class="ft-carrier-picker"
+                data-index="{{index}}"
+                bindtap="openFlightNoPicker"
+              >
+                <text class="ft-flightno-text {{item.flightNo ? '' : 'ft-place-empty'}}">{{item.flightNo || '航班号'}}</text>
+              </view>
+            </view>
+
+            <view class="ft-cell ft-endpoint">
+              <view
+                class="ft-endpoint-place"
+                data-index="{{index}}"
+                data-side="from"
+                bindtap="openPlacePicker"
+              >
+                <text class="{{item.from ? 'ft-place-text' : 'ft-place-empty'}}">{{item.from || '选择地点'}}</text>
+              </view>
+              <view class="ft-endpoint-time">
+                <picker
+                  class="ft-datetime-picker"
+                  mode="multiSelector"
+                  range="{{dateTimeColumns}}"
+                  value="{{item.departPickerValue}}"
+                  data-index="{{index}}"
+                  bindchange="onFlightDepartDateTimeChange"
+                >
+                  <text class="ft-datetime-text {{item.date && item.time ? '' : 'ft-place-empty'}}">{{item.date && item.time ? item.date + ' ' + item.time : '日期时间'}}</text>
+                </picker>
+              </view>
+            </view>
+
+            <view class="ft-cell ft-endpoint ft-endpoint-arrival">
+              <view
+                class="ft-endpoint-place"
+                data-index="{{index}}"
+                data-side="to"
+                bindtap="openPlacePicker"
+              >
+                <text class="{{item.to ? 'ft-place-text' : 'ft-place-empty'}}">{{item.to || '选择地点'}}</text>
+              </view>
+              <view class="ft-endpoint-time">
+                <picker
+                  class="ft-datetime-picker"
+                  mode="multiSelector"
+                  range="{{dateTimeColumns}}"
+                  value="{{item.arrivalPickerValue}}"
+                  data-index="{{index}}"
+                  bindchange="onFlightArrivalDateTimeChange"
+                >
+                  <text class="ft-datetime-text {{item.arrivalDate && item.arrivalTime ? '' : 'ft-place-empty'}}">{{item.arrivalDate && item.arrivalTime ? item.arrivalDate + ' ' + item.arrivalTime : '日期时间'}}</text>
+                </picker>
+              </view>
+            </view>
+
+            <view class="ft-cell ft-duration ft-duration-auto">
+              <text class="{{item.duration ? 'ft-place-text' : 'ft-place-empty'}}">{{item.duration || '自动计算'}}</text>
+            </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="add-row" bindtap="addFlight">＋ 添加航班</view>
+
+      <view class="prep-divider">
+        <text class="prep-title">预定信息</text>
+        <text class="prep-en">BOOKINGS</text>
+      </view>
+
+      <view class="booking-list">
+        <view class="booking-row" wx:for="{{bookings}}" wx:key="key">
+          <view
+            class="check-box {{item.done ? 'check-box-done' : ''}}"
+            data-index="{{index}}"
+            catchtap="toggleBooking"
+          >{{item.done ? '✓' : ''}}</view>
+          <view class="booking-copy">
+            <input
+              class="booking-name"
+              value="{{item.name}}"
+              data-index="{{index}}"
+              placeholder="预定项目，如香港住宿"
+              placeholder-class="input-placeholder"
+              bindinput="onBookingNameInput"
+            />
+            <input
+              class="booking-detail"
+              value="{{item.detail}}"
+              data-index="{{index}}"
+              placeholder="日期 / 确认号 / 备注"
+              placeholder-class="input-placeholder"
+              bindinput="onBookingDetailInput"
+            />
+          </view>
+          <view class="row-remove" data-index="{{index}}" catchtap="removeBooking">−</view>
+        </view>
+      </view>
+      <view class="add-row" bindtap="addBooking">＋ 添加预定</view>
+
+      <view class="prep-divider">
+        <text class="prep-title">TODO LIST</text>
+        <text class="prep-en">CHECKLIST</text>
+      </view>
+
+      <view class="todo-list">
+        <view class="todo-row" wx:for="{{todos}}" wx:key="key">
+          <view
+            class="check-box {{item.done ? 'check-box-done' : ''}}"
+            data-index="{{index}}"
+            catchtap="toggleTodo"
+          >{{item.done ? '✓' : ''}}</view>
+          <input
+            class="todo-text {{item.done ? 'todo-text-done' : ''}}"
+            value="{{item.text}}"
+            data-index="{{index}}"
+            placeholder="例如：打印预定单"
+            placeholder-class="input-placeholder"
+            bindinput="onTodoTextInput"
+          />
+          <view class="row-remove" data-index="{{index}}" catchtap="removeTodo">−</view>
+        </view>
+      </view>
+      <view class="add-row" bindtap="addTodo">＋ 添加待办</view>
+    </view>
+
+    <view class="form-card cost-card">
+      <view class="section-label">
+        <text class="section-label-main">各项费用</text>
+        <text class="section-label-en">COSTS</text>
+      </view>
+
+      <view class="cost-list">
+        <view class="cost-row" wx:for="{{costs}}" wx:key="key">
+          <input
+            class="cost-name"
+            value="{{item.name}}"
+            data-index="{{index}}"
+            placeholder="项目，如潜水套餐"
+            placeholder-class="input-placeholder"
+            bindinput="onCostNameInput"
+          />
+          <view class="cost-amount-wrap">
+            <text class="cost-currency">¥</text>
+            <input
+              class="cost-amount"
+              type="digit"
+              value="{{item.amount}}"
+              data-index="{{index}}"
+              placeholder="0"
+              placeholder-class="input-placeholder"
+              bindinput="onCostAmountInput"
+            />
+          </view>
+          <view class="cost-remove" data-index="{{index}}" bindtap="removeCost">−</view>
+        </view>
+      </view>
+
+      <view class="add-cost" bindtap="addCost">＋ 添加一项费用</view>
+
+      <view class="cost-total">
+        <text class="cost-total-label">合计</text>
+        <text class="cost-total-value">¥ {{totalCost}}</text>
+      </view>
+    </view>
+
+    <view class="plan-actions">
+      <button
+        class="save-button {{saving ? 'save-button-disabled' : ''}}"
+        hover-class="save-button-hover"
+        disabled="{{saving}}"
+        bindtap="save"
+      >
+        <text>{{saving ? '正在保存…' : '保存潜水计划'}}</text>
+        <text wx:if="{{!saving}}" class="save-arrow">→</text>
+      </button>
+      <button
+        wx:if="{{planId}}"
+        class="delete-button"
+        hover-class="delete-button-hover"
+        disabled="{{deleting}}"
+        bindtap="removePlan"
+      >{{deleting ? '正在删除…' : '删除这份计划'}}</button>
+    </view>
+
+    <view class="privacy-note">
+      <view class="privacy-dot"></view>
+      <text>计划保存在你选择的云数据库或本机。首页会显示下一次潜水摘要。</text>
+    </view>
+
+    <view class="plan-bottom-space"></view>
+  </block>
+
+  <view wx:if="{{placePickerVisible}}" class="place-overlay">
+    <view class="place-panel">
+      <view class="place-panel-head">
+        <text class="place-panel-title">选择{{placeSideLabel}}</text>
+        <text class="place-panel-close" bindtap="closePlacePicker">×</text>
+      </view>
+
+      <input
+        class="place-search"
+        value="{{placeSearch}}"
+        placeholder="搜索城市、机场、国家或代码"
+        placeholder-class="input-placeholder"
+        confirm-type="search"
+        bindinput="onPlaceSearchInput"
+      />
+
+      <scroll-view class="place-list" scroll-y>
+        <view
+          class="place-option"
+          wx:for="{{filteredPlaces}}"
+          wx:key="name"
+          data-name="{{item.name}}"
+          data-code="{{item.code}}"
+          bindtap="selectPlace"
+        >
+          <view class="place-option-main">
+            <text class="place-option-name">{{item.name}}</text>
+            <text wx:if="{{item.code}}" class="place-option-code">{{item.code}}</text>
+          </view>
+          <text class="place-option-region">{{item.region}}</text>
+        </view>
+
+        <view wx:if="{{placeSearch}}" class="place-custom" bindtap="useCustomPlace">
+          使用“{{placeSearch}}”
+        </view>
+
+        <view wx:if="{{!filteredPlaces.length && !placeSearch}}" class="place-none">
+          没有可选地点
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view wx:if="{{airlinePickerVisible}}" class="place-overlay">
+    <view class="place-panel">
+      <view class="place-panel-head">
+        <text class="place-panel-title">选择航空公司</text>
+        <text class="place-panel-close" bindtap="closeAirlinePicker">×</text>
+      </view>
+
+      <input
+        class="place-search"
+        value="{{airlineSearch}}"
+        placeholder="搜索航空公司或代码，如 香港 HX"
+        placeholder-class="input-placeholder"
+        confirm-type="search"
+        bindinput="onAirlineSearchInput"
+      />
+
+      <scroll-view class="place-list" scroll-y>
+        <view
+          class="place-option"
+          wx:for="{{filteredAirlines}}"
+          wx:key="*this"
+          data-name="{{item}}"
+          bindtap="selectAirline"
+        >
+          <text class="place-option-name">{{item}}</text>
+        </view>
+
+        <view wx:if="{{!filteredAirlines.length}}" class="place-none">
+          没有匹配的航空公司
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view wx:if="{{flightNoPickerVisible}}" class="place-overlay">
+    <view class="place-panel">
+      <view class="place-panel-head">
+        <text class="place-panel-title">选择航班号</text>
+        <text class="place-panel-close" bindtap="closeFlightNoPicker">×</text>
+      </view>
+
+      <input
+        class="place-search"
+        value="{{flightNoSearch}}"
+        placeholder="搜索或直接输入航班号"
+        placeholder-class="input-placeholder"
+        confirm-type="search"
+        bindinput="onFlightNoSearchInput"
+      />
+
+      <scroll-view class="place-list" scroll-y>
+        <view
+          class="place-option"
+          wx:for="{{filteredFlightNos}}"
+          wx:key="*this"
+          data-name="{{item}}"
+          bindtap="selectFlightNo"
+        >
+          <text class="place-option-name">{{item}}</text>
+        </view>
+
+        <view
+          wx:if="{{flightNoSearch}}"
+          class="place-custom"
+          bindtap="useSearchedFlightNo"
+        >使用“{{flightNoSearch}}”</view>
+
+        <view wx:if="{{!filteredFlightNos.length && !flightNoSearch}}" class="place-none">
+          暂无历史航班号，可直接输入后使用
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

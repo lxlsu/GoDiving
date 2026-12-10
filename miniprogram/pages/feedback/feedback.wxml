@@ -1,0 +1,92 @@
+<view class="feedback-page page-fade">
+  <view class="feedback-hero">
+    <view class="hero-line"></view>
+    <text class="feedback-kicker">FEEDBACK</text>
+    <text class="feedback-title">意见反馈</text>
+    <text class="feedback-sub">功能建议、使用问题、数据异常，都可以在这里告诉我们。</text>
+  </view>
+
+  <view class="form-card">
+    <view class="field">
+      <view class="field-head">
+        <text class="field-label">反馈内容</text>
+        <text class="field-count">{{content.length}} / 500</text>
+      </view>
+      <textarea
+        class="feedback-textarea"
+        value="{{content}}"
+        maxlength="500"
+        auto-height
+        placeholder="请描述遇到的问题或希望增加的功能…"
+        placeholder-class="input-placeholder"
+        bindinput="onContentInput"
+      />
+    </view>
+
+    <view class="field">
+      <view class="field-head">
+        <text class="field-label">相关图片（选填）</text>
+        <text class="field-count">{{images.length}} / {{maxImages}}</text>
+      </view>
+
+      <view class="image-grid">
+        <view
+          class="image-item"
+          wx:for="{{images}}"
+          wx:key="*this"
+        >
+          <image
+            class="feedback-image"
+            src="{{item}}"
+            mode="aspectFill"
+            data-index="{{index}}"
+            bindtap="previewImage"
+          />
+          <view
+            class="image-remove"
+            data-index="{{index}}"
+            catchtap="removeImage"
+          >×</view>
+        </view>
+
+        <view
+          wx:if="{{images.length < maxImages}}"
+          class="image-add"
+          bindtap="chooseImages"
+        >
+          <text class="image-add-plus">＋</text>
+          <text class="image-add-text">添加图片</text>
+        </view>
+      </view>
+      <text class="field-hint">最多 3 张，支持相册或拍照</text>
+    </view>
+
+    <view class="field field-last">
+      <text class="field-label">联系方式（选填）</text>
+      <input
+        class="contact-input"
+        value="{{contact}}"
+        maxlength="100"
+        placeholder="微信号或邮箱，方便我们回复"
+        placeholder-class="input-placeholder"
+        bindinput="onContactInput"
+      />
+    </view>
+  </view>
+
+  <view class="feedback-note">
+    <view class="note-dot"></view>
+    <text>反馈内容和图片仅用于问题排查，保存在你的微信云开发环境。</text>
+  </view>
+
+  <button
+    class="submit-button {{submitting ? 'submit-button-disabled' : ''}}"
+    hover-class="submit-button-hover"
+    disabled="{{submitting}}"
+    bindtap="submit"
+  >{{submitting ? '正在提交…' : '提交反馈'}}</button>
+
+  <view wx:if="{{uploadStatus}}" class="upload-status">{{uploadStatus}}</view>
+
+  <view class="feedback-bottom-space"></view>
+</view>

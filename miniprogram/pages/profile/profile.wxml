@@ -1,0 +1,394 @@
+<view class="profile-page page-fade">
+  <view class="profile-hero">
+    <view class="hero-line"></view>
+    <text class="profile-kicker">DIVER PROFILE</text>
+    <text class="profile-title">潜水档案</text>
+    <text class="profile-sub">装备与潜店资料一次填好，需要时直接导出。</text>
+  </view>
+
+  <view wx:if="{{!loading && autoSaveStatus}}" class="autosave-status autosave-{{autoSaveStatus}}">
+    <view class="autosave-dot"></view>
+    <text wx:if="{{autoSaveStatus === 'saving'}}">正在自动保存…</text>
+    <text wx:elif="{{autoSaveStatus === 'saved'}}">已自动保存 {{lastSavedLabel}}</text>
+    <text wx:else>自动保存失败，请点下方保存重试</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-block">
+    <view class="loading-ring"></view>
+    <text>正在读取潜水档案…</text>
+  </view>
+
+  <block wx:else>
+    <view class="profile-storage-mode">
+      <view class="profile-storage-copy">
+        <text class="profile-storage-label">保存到</text>
+        <text class="profile-storage-hint">{{storageMode === 'local' ? '只保存在本机，不上传云端' : '保存到微信云数据库'}}</text>
+      </view>
+      <view class="profile-storage-toggle">
+        <view
+          class="profile-storage-option {{storageMode === 'cloud' ? 'profile-storage-active' : ''}}"
+          data-mode="cloud"
+          bindtap="onStorageModeChange"
+        >云存储</view>
+        <view
+          class="profile-storage-option {{storageMode === 'local' ? 'profile-storage-active' : ''}}"
+          data-mode="local"
+          bindtap="onStorageModeChange"
+        >本地</view>
+      </view>
+    </view>
+
+    <view wx:if="{{loadError}}" class="inline-error">
+      <text class="inline-error-title">档案暂时无法读取</text>
+      <text class="inline-error-desc">{{loadError}}</text>
+    </view>
+
+    <view class="form-card">
+      <view class="section-label">
+        <text class="section-label-main">潜店资料与装备</text>
+        <text class="section-label-en">DIVE SHOP & GEAR</text>
+      </view>
+
+      <view class="two-col">
+        <view class="field field-half">
+          <text class="field-label">护照姓名</text>
+          <input
+            class="text-input"
+            value="{{passportName}}"
+            data-field="passportName"
+            placeholder="与护照一致"
+            placeholder-class="input-placeholder"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="field field-half">
+          <text class="field-label">拼音</text>
+          <input
+            class="text-input"
+            value="{{pinyin}}"
+            data-field="pinyin"
+            placeholder="ZHANG SAN"
+            placeholder-class="input-placeholder"
+            bindinput="onFieldInput"
+          />
+        </view>
+      </view>
+
+      <view class="two-col">
+        <view class="field field-half">
+          <text class="field-label">身高</text>
+          <view class="unit-input">
+            <input
+              class="unit-value"
+              type="digit"
+              value="{{heightCm}}"
+              data-field="heightCm"
+              placeholder="0"
+              placeholder-class="input-placeholder"
+              bindinput="onFieldInput"
+            />
+            <text class="unit-text">cm</text>
+          </view>
+        </view>
+        <view class="field field-half">
+          <text class="field-label">体重</text>
+          <view class="unit-input">
+            <input
+              class="unit-value"
+              type="digit"
+              value="{{weightKg}}"
+              data-field="weightKg"
+              placeholder="0"
+              placeholder-class="input-placeholder"
+              bindinput="onFieldInput"
+            />
+            <text class="unit-text">kg</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="two-col">
+        <view class="field field-half">
+          <text class="field-label">潜水员等级</text>
+          <input
+            class="text-input"
+            value="{{diverLevel}}"
+            data-field="diverLevel"
+            placeholder="例如：AOW"
+            placeholder-class="input-placeholder"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="field field-half">
+          <text class="field-label">潜水瓶数</text>
+          <input
+            class="text-input"
+            type="number"
+            value="{{diveBottles}}"
+            data-field="diveBottles"
+            placeholder="总瓶数"
+            placeholder-class="input-placeholder"
+            bindinput="onFieldInput"
+          />
+        </view>
+      </view>
+      <text class="field-help">潜水瓶数默认取水肺日志总瓶数，可手动修改。</text>
+
+      <view class="field">
+        <text class="field-label">证书号</text>
+        <input
+          class="text-input"
+          value="{{certificationNumber}}"
+          data-field="certificationNumber"
+          placeholder="潜水证书编号"
+          placeholder-class="input-placeholder"
+          bindinput="onFieldInput"
+        />
+      </view>
+
+      <view class="switch-row">
+        <view>
+          <text class="switch-title">是否近视</text>
+          <text class="switch-desc">配面镜或潜店登记时会用到</text>
+        </view>
+        <switch
+          class="profile-switch"
+          checked="{{isMyopic}}"
+          color="#0B5661"
+          bindchange="onMyopiaToggle"
+        />
+      </view>
+
+      <view wx:if="{{isMyopic}}" class="field">
+        <text class="field-label">近视度数</text>
+        <input
+          class="text-input"
+          value="{{myopiaDegree}}"
+          data-field="myopiaDegree"
+          placeholder="例如：左 350 / 右 400"
+          placeholder-class="input-placeholder"
+          bindinput="onFieldInput"
+        />
+      </view>
+
+      <view class="two-col">
+        <view class="field field-half">
+          <text class="field-label">脚尺码</text>
+          <input
+            class="text-input"
+            type="digit"
+            value="{{footSize}}"
+            data-field="footSize"
+            placeholder="例如：42"
+            placeholder-class="input-placeholder"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="field field-half">
+          <text class="field-label">配重重量</text>
+          <view class="unit-input">
+            <input
+              class="unit-value"
+              type="digit"
+              value="{{weightBeltKg}}"
+              data-field="weightBeltKg"
+              placeholder="0"
+              placeholder-class="input-placeholder"
+              bindinput="onFieldInput"
+            />
+            <text class="unit-text">kg</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">上次潜水日期</text>
+        <picker
+          class="date-picker"
+          mode="date"
+          value="{{lastDiveDate}}"
+          start="1950-01-01"
+          end="{{today}}"
+          bindchange="onLastDiveDateChange"
+        >
+          <view class="date-picker-inner">
+            <text class="{{lastDiveDate ? 'date-value' : 'date-placeholder'}}">{{lastDiveDate || '选择日期'}}</text>
+            <text class="date-caret">⌄</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field field-last">
+        <text class="field-label">上次潜水地点</text>
+        <input
+          class="text-input"
+          value="{{lastDiveLocation}}"
+          data-field="lastDiveLocation"
+          placeholder="例如：菲律宾 · 图巴塔哈"
+          placeholder-class="input-placeholder"
+          bindinput="onFieldInput"
+        />
+      </view>
+
+      <view class="two-col">
+        <view class="field field-hotel">
+          <text class="field-label">酒店</text>
+          <input
+            class="text-input"
+            value="{{hotel}}"
+            data-field="hotel"
+            placeholder="入住酒店名称"
+            placeholder-class="input-placeholder"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="field field-room">
+          <text class="field-label">房间号</text>
+          <input
+            class="text-input"
+            value="{{roomNumber}}"
+            data-field="roomNumber"
+            placeholder="8206"
+            placeholder-class="input-placeholder"
+            bindinput="onFieldInput"
+          />
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">航班信息</text>
+        <input
+          class="text-input"
+          value="{{flightInfo}}"
+          data-field="flightInfo"
+          placeholder="例如：HX 123 / 2026-12-20 往返帕劳"
+          placeholder-class="input-placeholder"
+          bindinput="onFieldInput"
+        />
+      </view>
+
+      <view class="field">
+        <text class="field-label">行程项目</text>
+        <input
+          class="text-input"
+          value="{{itinerary}}"
+          data-field="itinerary"
+          placeholder="例如：12/21-12/25 Fun Dive"
+          placeholder-class="input-placeholder"
+          bindinput="onFieldInput"
+        />
+      </view>
+
+      <view class="section-divider">
+        <text class="subsection-title">装备</text>
+        <text class="subsection-en">GEAR</text>
+      </view>
+      <text class="equipment-note">「有」表示是否已有；「携带」表示本次是否带。设为“无”时自动视为需要租赁，且不能携带。</text>
+
+      <view class="equipment-list">
+        <view class="equipment-item" wx:for="{{equipmentFields}}" wx:key="key">
+          <view class="equipment-item-head">
+            <view class="equipment-name-row">
+              <text class="equipment-label">{{item.label}}</text>
+              <text wx:if="{{!equipmentMeta[item.key].configured}}" class="equipment-unset">未设置</text>
+            </view>
+            <view class="equipment-flags">
+              <view class="equipment-flag">
+                <text class="equipment-flag-label">有</text>
+                <switch
+                  class="equipment-switch"
+                  checked="{{equipmentMeta[item.key].owned}}"
+                  color="#0B5661"
+                  data-key="{{item.key}}"
+                  bindchange="onEquipmentOwnedToggle"
+                />
+              </view>
+              <view class="equipment-flag">
+                <text class="equipment-flag-label">携带</text>
+                <switch
+                  class="equipment-switch"
+                  checked="{{equipmentMeta[item.key].carry}}"
+                  disabled="{{!equipmentMeta[item.key].owned}}"
+                  color="#0B5661"
+                  data-key="{{item.key}}"
+                  bindchange="onEquipmentCarryToggle"
+                />
+              </view>
+            </view>
+          </view>
+          <input
+            class="equipment-input"
+            value="{{equipment[item.key]}}"
+            data-key="{{item.key}}"
+            placeholder="{{item.placeholder}}"
+            placeholder-class="input-placeholder"
+            bindinput="onEquipmentInput"
+          />
+        </view>
+      </view>
+    </view>
+
+    <view class="form-card custom-card">
+      <view class="section-label">
+        <text class="section-label-main">补充信息</text>
+        <text class="section-label-en">EXTRA INFO</text>
+      </view>
+      <text class="equipment-note">不同潜店可能会问国籍、邮箱、紧急联系人、保险等，可以在这里自定义。</text>
+
+      <view class="custom-list">
+        <view class="custom-row" wx:for="{{customFields}}" wx:key="key">
+          <input
+            class="custom-label"
+            value="{{item.label}}"
+            data-index="{{index}}"
+            data-field="label"
+            placeholder="项目名称"
+            placeholder-class="input-placeholder"
+            bindinput="onCustomFieldInput"
+          />
+          <input
+            class="custom-value"
+            value="{{item.value}}"
+            data-index="{{index}}"
+            data-field="value"
+            placeholder="填写内容"
+            placeholder-class="input-placeholder"
+            bindinput="onCustomFieldInput"
+          />
+          <view class="custom-remove" data-index="{{index}}" bindtap="removeCustomField">−</view>
+        </view>
+      </view>
+
+      <view class="add-custom" bindtap="addCustomField">＋ 添加一项补充信息</view>
+    </view>
+
+    <view class="profile-actions">
+      <button class="recognize-button" hover-class="export-button-hover" bindtap="goShopForm">
+        <text>识别潜店表格并填写</text>
+        <text class="recognize-arrow">→</text>
+      </button>
+      <button
+        class="save-button {{saving ? 'save-button-disabled' : ''}}"
+        hover-class="save-button-hover"
+        disabled="{{saving}}"
+        bindtap="save"
+      >
+        <text>{{saving ? '正在保存…' : '保存潜水档案'}}</text>
+        <text wx:if="{{!saving}}" class="save-arrow">→</text>
+      </button>
+      <button
+        class="export-button"
+        hover-class="export-button-hover"
+        disabled="{{exporting}}"
+        bindtap="exportProfile"
+      >{{exporting ? '正在导出…' : '导出潜水员信息'}}</button>
+    </view>
+
+    <view class="privacy-note">
+      <view class="privacy-dot"></view>
+      <text>档案保存在你选择的云数据库或本机。导出时会生成一份文本文件，可转发到微信聊天或复制。</text>
+    </view>
+
+    <view class="profile-bottom-space"></view>
+  </block>
+</view>

@@ -1,0 +1,98 @@
+<view class="shop-page page-fade">
+  <view class="shop-hero">
+    <view class="hero-line"></view>
+    <text class="shop-kicker">SHOP FORM</text>
+    <text class="shop-title">识别潜店表格</text>
+    <text class="shop-sub">粘贴潜店发来的表格文字，自动从档案匹配并生成填写结果。</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-block">
+    <view class="loading-ring"></view>
+    <text>正在读取潜水档案…</text>
+  </view>
+
+  <view wx:elif="{{profileMissing}}" class="missing-profile">
+    <view class="missing-mark">!</view>
+    <text class="missing-title">还没有潜水档案</text>
+    <text class="missing-desc">先维护一份潜水员信息，之后所有潜店表格都可以从这里自动匹配。</text>
+    <button class="primary-button" bindtap="goProfile">去填写潜水档案</button>
+  </view>
+
+  <block wx:else>
+    <view class="form-card">
+      <view class="section-label">
+        <text class="section-label-main">潜店表格文字</text>
+        <text class="section-label-en">SOURCE TEXT</text>
+      </view>
+      <textarea
+        class="form-textarea"
+        value="{{formText}}"
+        maxlength="8000"
+        auto-height
+        placeholder="例如：&#10;护照姓名：&#10;拼音：&#10;酒店-房间号：&#10;身高：&#10;体重：&#10;是否近视：&#10;脚尺码：&#10;配重重量：&#10;潜水员等级：&#10;潜水瓶数：&#10;上次潜水日期：&#10;上次潜水地点："
+        placeholder-class="form-placeholder"
+        bindinput="onFormInput"
+      ></textarea>
+
+      <view class="source-actions">
+        <view class="source-button" bindtap="readClipboard">读取剪贴板</view>
+        <view class="source-button" bindtap="clearForm">清空</view>
+      </view>
+
+      <view class="source-tip">
+        <text>从微信聊天、邮件或潜店表格里复制文字后粘贴；也可以长按图片提取文字再复制。</text>
+      </view>
+
+      <button class="parse-button" hover-class="parse-button-hover" bindtap="parseForm">
+        <text>{{parsing ? '正在识别…' : '识别并匹配档案'}}</text>
+        <text class="parse-arrow">→</text>
+      </button>
+    </view>
+
+    <view wx:if="{{hasResult}}" class="result-card">
+      <view class="result-head">
+        <view>
+          <text class="result-kicker">MATCHED</text>
+          <text class="result-title">识别到 {{requirements.length}} 项</text>
+        </view>
+        <text wx:if="{{missingCount}}" class="missing-badge">{{missingCount}} 项未填写</text>
+      </view>
+
+      <view class="requirement-list">
+        <view class="requirement-row" wx:for="{{requirements}}" wx:key="key">
+          <text class="requirement-label">{{item.label}}</text>
+          <text class="requirement-value {{item.missing ? 'requirement-missing' : ''}}">{{item.value || '未填写'}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{missingCount}}" class="missing-warning" bindtap="goProfile">
+        <text>有 {{missingCount}} 项在档案里还是空的，去补充 →</text>
+      </view>
+
+      <view wx:if="{{unmatched.length}}" class="unmatched-box">
+        <text class="unmatched-title">表格里还有这些项目没有匹配到档案：</text>
+        <view class="unmatched-list">
+          <text class="unmatched-chip" wx:for="{{unmatched}}" wx:key="*this">{{item}}</text>
+        </view>
+        <text class="unmatched-tip">可以在潜水档案的“补充信息”里添加同名项目，再回来识别。</text>
+      </view>
+
+      <view class="result-actions">
+        <button class="copy-button" hover-class="copy-button-hover" bindtap="copyResult">复制填写结果</button>
+        <button class="export-button" hover-class="export-button-hover" disabled="{{exporting}}" bindtap="exportResult">{{exporting ? '正在导出…' : '导出文本文件'}}</button>
+      </view>
+
+      <view class="result-preview">
+        <text class="preview-label">填写结果预览</text>
+        <text class="preview-text">{{resultText}}</text>
+      </view>
+    </view>
+
+    <view class="privacy-note">
+      <view class="privacy-dot"></view>
+      <text>识别只处理你主动粘贴的文字，不会上传照片。</text>
+    </view>
+
+    <view class="shop-bottom-space"></view>
+  </block>
+</view>

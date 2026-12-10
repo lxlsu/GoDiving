@@ -1,0 +1,362 @@
+.detail-page {
+  min-height: 100vh;
+  background: #f3f1e9;
+}
+
+.detail-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 260rpx;
+  font-size: 23rpx;
+  color: #84978f;
+}
+
+.loading-ring {
+  width: 52rpx;
+  height: 52rpx;
+  margin-bottom: 24rpx;
+  border: 2rpx solid rgba(11, 61, 72, 0.16);
+  border-top-color: #0b5661;
+  border-radius: 50%;
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.detail-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 230rpx 60rpx 0;
+}
+
+.error-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68rpx;
+  height: 68rpx;
+  border: 1rpx solid #a4563f;
+  border-radius: 50%;
+  font-family: Georgia, serif;
+  font-size: 34rpx;
+  color: #a4563f;
+}
+
+.error-title {
+  margin-top: 24rpx;
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #3c3330;
+}
+
+.error-desc {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #8e7a75;
+  text-align: center;
+}
+
+.retry-button {
+  margin-top: 30rpx;
+  padding: 14rpx 32rpx;
+  border: 1rpx solid #0b3d48;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  color: #0b3d48;
+}
+
+.detail-hero {
+  position: relative;
+  padding: 64rpx 48rpx 150rpx;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 80% 5%,
+    #126b75 0%,
+    #0b4d5a 40%,
+    #073b4c 100%
+  );
+  color: #f7ead2;
+}
+
+.hero-ring {
+  position: absolute;
+  border: 1rpx solid rgba(231, 201, 143, 0.14);
+  border-radius: 50%;
+}
+
+.ring-a {
+  width: 480rpx;
+  height: 480rpx;
+  right: -190rpx;
+  bottom: -260rpx;
+}
+
+.ring-b {
+  width: 680rpx;
+  height: 680rpx;
+  right: -290rpx;
+  bottom: -360rpx;
+}
+
+.detail-kicker-row {
+  display: flex;
+  align-items: center;
+}
+
+.detail-kicker {
+  display: block;
+  font-size: 17rpx;
+  letter-spacing: 4rpx;
+  color: #9fc1c0;
+}
+
+.detail-local-badge {
+  margin-left: 12rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  background: rgba(231, 224, 206, 0.2);
+  font-size: 14rpx;
+  color: #d9c9a4;
+}
+
+.detail-location {
+  display: block;
+  max-width: 560rpx;
+  margin-top: 22rpx;
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 56rpx;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 1rpx;
+  color: #fbf0d9;
+}
+
+.detail-date {
+  display: block;
+  margin-top: 18rpx;
+  font-size: 23rpx;
+  letter-spacing: 1rpx;
+  color: #a9c6c3;
+}
+
+.bottle-orb {
+  position: absolute;
+  right: 48rpx;
+  bottom: 82rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 150rpx;
+  height: 150rpx;
+  border: 1rpx solid rgba(223, 192, 134, 0.56);
+  border-radius: 50%;
+  background: rgba(4, 40, 51, 0.28);
+  box-shadow: 0 0 0 10rpx rgba(223, 192, 134, 0.05);
+}
+
+.depth-orb {
+  border-color: rgba(155, 205, 186, 0.56);
+  box-shadow: 0 0 0 10rpx rgba(155, 205, 186, 0.06);
+}
+
+.orb-number {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 66rpx;
+  line-height: 1;
+  color: #f1d29a;
+}
+
+.depth-orb .orb-number {
+  color: #c9e7d8;
+}
+
+.depth-orb .orb-label {
+  color: #9bbfaf;
+}
+
+.orb-label {
+  margin-top: 4rpx;
+  font-size: 12rpx;
+  letter-spacing: 2rpx;
+  color: #b39a6c;
+}
+
+.detail-body {
+  position: relative;
+  margin-top: -64rpx;
+  padding: 0 40rpx;
+}
+
+.info-card {
+  padding: 6rpx 30rpx;
+  border: 1rpx solid rgba(16, 42, 46, 0.07);
+  border-radius: 26rpx;
+  background: #fcfaf4;
+  box-shadow: 0 18rpx 48rpx rgba(10, 47, 53, 0.06);
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26rpx 0;
+  border-bottom: 1rpx solid rgba(16, 42, 46, 0.07);
+}
+
+.site-detail-list {
+  margin: 4rpx 0 12rpx;
+  padding: 8rpx 14rpx;
+  border-radius: 14rpx;
+  background: #f5f1e6;
+}
+
+.site-detail-row {
+  display: flex;
+  align-items: center;
+  padding: 7rpx 0;
+  border-bottom: 1rpx solid rgba(16, 42, 46, 0.06);
+}
+
+.site-detail-row:last-child {
+  border-bottom: 0;
+}
+
+.site-detail-index {
+  flex: 0 0 34rpx;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18rpx;
+  color: #9a7d4c;
+}
+
+.site-detail-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 21rpx;
+  color: #294f50;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site-detail-time {
+  flex: 0 0 100rpx;
+  margin-left: 8rpx;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19rpx;
+  color: #6f8f84;
+  text-align: right;
+}
+
+.info-row-site {
+  align-items: flex-start;
+}
+
+.info-value-wrap {
+  max-width: 430rpx;
+  line-height: 1.7;
+  text-align: right;
+  white-space: normal;
+}
+
+.info-row-last {
+  border-bottom: 0;
+}
+
+.info-label {
+  font-size: 21rpx;
+  letter-spacing: 1rpx;
+  color: #8a9b94;
+}
+
+.info-value {
+  max-width: 440rpx;
+  font-size: 23rpx;
+  color: #315052;
+  text-align: right;
+}
+
+.info-value-strong {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #0b5661;
+}
+
+.notes-card {
+  margin-top: 22rpx;
+  padding: 30rpx;
+  border: 1rpx solid rgba(16, 42, 46, 0.07);
+  border-radius: 26rpx;
+  background: #f7f3e8;
+}
+
+.notes-label {
+  display: block;
+  margin-bottom: 14rpx;
+  font-size: 18rpx;
+  letter-spacing: 3rpx;
+  color: #a08355;
+}
+
+.notes-text {
+  display: block;
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 27rpx;
+  line-height: 1.9;
+  color: #334f4f;
+}
+
+.action-row {
+  display: flex;
+  margin-top: 34rpx;
+}
+
+.edit-button {
+  flex: 1;
+  height: 92rpx;
+  border: 1rpx solid rgba(215, 184, 125, 0.4);
+  border-radius: 18rpx;
+  background: #0b3d48;
+  font-size: 26rpx;
+  letter-spacing: 2rpx;
+  color: #fbf0d9;
+}
+
+.delete-button {
+  width: 180rpx;
+  height: 92rpx;
+  margin-left: 16rpx;
+  border: 1rpx solid rgba(164, 86, 63, 0.28);
+  border-radius: 18rpx;
+  background: #f7ece4;
+  font-size: 24rpx;
+  color: #9c4a37;
+}
+
+.button-hover {
+  opacity: 0.82;
+}
+
+.delete-disabled {
+  opacity: 0.56;
+}
+
+.delete-hint {
+  display: block;
+  margin-top: 18rpx;
+  font-size: 18rpx;
+  letter-spacing: 0.5rpx;
+  color: #a5afa8;
+  text-align: center;
+}
+
+.detail-bottom-space {
+  height: calc(56rpx + env(safe-area-inset-bottom));
+}

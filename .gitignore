@@ -1,0 +1,11 @@
+node_modules/
+server/.npm-cache/
+server/.env
+deploy/.env
+legacy-mysql/server/.env
+legacy-mysql/deploy/.env
+project.private.config.json
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*

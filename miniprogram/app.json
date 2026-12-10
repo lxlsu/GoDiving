@@ -1,0 +1,28 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/log-edit/log-edit",
+    "pages/log-detail/log-detail",
+    "pages/certificate/certificate",
+    "pages/profile/profile",
+    "pages/plan/plan",
+    "pages/plan-list/plan-list",
+    "pages/shop-form/shop-form",
+    "pages/feedback/feedback"
+  ],
+  "window": {
+    "navigationBarTitleText": "潜水日志",
+    "navigationBarBackgroundColor": "#073B4C",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F3F1E9",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "networkTimeout": {
+    "request": 15000,
+    "uploadFile": 60000,
+    "downloadFile": 60000
+  }
+}

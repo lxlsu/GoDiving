@@ -1,0 +1,120 @@
+<view class="detail-page page-fade">
+  <view wx:if="{{loading}}" class="detail-loading">
+    <view class="loading-ring"></view>
+    <text>正在下潜读取…</text>
+  </view>
+
+  <view wx:elif="{{error}}" class="detail-error">
+    <view class="error-mark">!</view>
+    <text class="error-title">没有找到这次下潜</text>
+    <text class="error-desc">{{error}}</text>
+    <view class="retry-button" bindtap="retry">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <view class="detail-hero">
+      <view class="hero-ring ring-a"></view>
+      <view class="hero-ring ring-b"></view>
+      <view class="detail-kicker-row">
+        <text class="detail-kicker">{{log.diveType === 'freedive' ? 'FREEDIVE RECORD' : 'SCUBA RECORD'}} · NO. {{log.recordNo}}</text>
+        <text wx:if="{{isLocal}}" class="detail-local-badge">本地</text>
+      </view>
+      <text class="detail-location">{{log.displayLocation}}</text>
+      <text class="detail-date">{{log.fullDate}}</text>
+
+      <view class="bottle-orb {{log.diveType === 'freedive' ? 'depth-orb' : ''}}">
+        <text class="orb-number">{{log.diveType === 'freedive' ? log.maxDepth : log.bottleCount}}</text>
+        <text class="orb-label">{{log.diveType === 'freedive' ? 'METERS' : 'BOTTLES'}}</text>
+      </view>
+    </view>
+
+    <view class="detail-body">
+      <view class="info-card">
+        <block wx:if="{{log.diveType === 'freedive'}}">
+          <view class="info-row">
+            <text class="info-label">自由潜日期</text>
+            <text class="info-value">{{log.fullDate}}</text>
+          </view>
+          <view class="info-row">
+            <text class="info-label">最大深度</text>
+            <text class="info-value info-value-strong">{{log.distanceLabel}}</text>
+          </view>
+          <view class="info-row">
+            <text class="info-label">潜水次数</text>
+            <text class="info-value info-value-strong">{{log.diveCount}} 次</text>
+          </view>
+          <view class="info-row">
+            <text class="info-label">水下时间</text>
+            <text class="info-value info-value-strong">{{log.underwaterTimeLabel || '—'}}</text>
+          </view>
+          <view class="info-row">
+            <text class="info-label">单次最长时间</text>
+            <text class="info-value info-value-strong">{{log.durationLabel || '—'}}</text>
+          </view>
+          <view class="info-row">
+            <text class="info-label">水体类型</text>
+            <text class="info-value">{{log.waterType || '—'}}</text>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="info-row">
+            <text class="info-label">下潜日期</text>
+            <text class="info-value">{{log.fullDate}}</text>
+          </view>
+          <view wx:if="{{log.diveSites.length}}" class="site-detail-list">
+            <view
+              class="site-detail-row"
+              wx:for="{{log.diveSites}}"
+              wx:key="index"
+              wx:for-item="site"
+            >
+              <text class="site-detail-index">{{index + 1}}</text>
+              <text class="site-detail-name">{{site.name}}</text>
+              <text class="site-detail-time">{{site.time || '—'}}</text>
+            </view>
+          </view>
+          <view class="info-row">
+            <text class="info-label">使用瓶数</text>
+            <text class="info-value info-value-strong">{{log.bottleCount}} 瓶</text>
+          </view>
+          <view wx:if="{{log.waterTemp}}" class="info-row">
+            <text class="info-label">水温</text>
+            <text class="info-value info-value-strong">{{log.waterTempLabel}}</text>
+          </view>
+          <view wx:if="{{log.diveSiteInfo}}" class="info-row info-row-site">
+            <text class="info-label">潜点信息</text>
+            <text class="info-value info-value-wrap">{{log.diveSiteInfo}}</text>
+          </view>
+        </block>
+        <view class="info-row">
+          <text class="info-label">记录编号</text>
+          <text class="info-value serif">#{{log.recordNo}}</text>
+        </view>
+        <view class="info-row info-row-last">
+          <text class="info-label">写入时间</text>
+          <text class="info-value">{{log.createdLabel}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{log.notes}}" class="notes-card">
+        <text class="notes-label">潜水手记</text>
+        <text class="notes-text">{{log.notes}}</text>
+      </view>
+
+      <view class="action-row">
+        <button class="edit-button" hover-class="button-hover" bindtap="goEdit">
+          编辑记录
+        </button>
+        <button
+          class="delete-button {{deleting ? 'delete-disabled' : ''}}"
+          hover-class="button-hover"
+          disabled="{{deleting}}"
+          bindtap="remove"
+        >{{deleting ? '删除中…' : '删除'}}</button>
+      </view>
+
+      <text class="delete-hint">删除后，这条记录将从微信云数据库中永久移除</text>
+      <view class="detail-bottom-space"></view>
+    </view>
+  </block>
+</view>

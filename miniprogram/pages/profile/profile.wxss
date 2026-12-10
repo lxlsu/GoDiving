@@ -1,0 +1,631 @@
+.profile-page {
+  min-height: 100vh;
+  padding: 48rpx 32rpx 0;
+  background: #f3f1e9;
+}
+
+.profile-hero {
+  padding: 0 4rpx 34rpx;
+}
+
+.hero-line {
+  width: 54rpx;
+  height: 4rpx;
+  margin-bottom: 22rpx;
+  background: #b89b67;
+}
+
+.profile-kicker {
+  display: block;
+  font-size: 18rpx;
+  letter-spacing: 5rpx;
+  color: #987f56;
+}
+
+.profile-title {
+  display: block;
+  margin-top: 10rpx;
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 64rpx;
+  font-weight: 600;
+  letter-spacing: 3rpx;
+  color: #123b3e;
+}
+
+.profile-sub {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 23rpx;
+  line-height: 1.7;
+  color: #6d817a;
+}
+
+.autosave-status {
+  display: flex;
+  align-items: center;
+  margin: -8rpx 0 18rpx;
+  padding: 10rpx 4rpx;
+  font-size: 18rpx;
+  color: #8d9e96;
+}
+
+.autosave-dot {
+  flex: 0 0 8rpx;
+  width: 8rpx;
+  height: 8rpx;
+  margin-right: 10rpx;
+  border-radius: 50%;
+  background: #9eb0a8;
+}
+
+.autosave-saving {
+  color: #8a7a59;
+}
+
+.autosave-saving .autosave-dot {
+  background: #b89b67;
+  animation: autosavePulse 0.9s ease-in-out infinite;
+}
+
+.autosave-saved {
+  color: #5f8075;
+}
+
+.autosave-saved .autosave-dot {
+  background: #6f9b86;
+}
+
+.autosave-error {
+  color: #a05b48;
+}
+
+.autosave-error .autosave-dot {
+  background: #b06a53;
+}
+
+@keyframes autosavePulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.loading-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80rpx 0;
+  font-size: 22rpx;
+  color: #8b9d96;
+}
+
+.loading-ring {
+  width: 38rpx;
+  height: 38rpx;
+  margin-bottom: 20rpx;
+  border: 3rpx solid rgba(11, 86, 97, 0.18);
+  border-top-color: #0b5661;
+  border-radius: 50%;
+  animation: profileSpin 0.8s linear infinite;
+}
+
+@keyframes profileSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.inline-error {
+  margin-bottom: 20rpx;
+  padding: 22rpx 24rpx;
+  border: 1rpx solid rgba(164, 86, 63, 0.18);
+  border-radius: 18rpx;
+  background: #f8eee8;
+}
+
+.inline-error-title {
+  display: block;
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 25rpx;
+  color: #7f4e3f;
+}
+
+.inline-error-desc {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 19rpx;
+  line-height: 1.6;
+  color: #a17c6f;
+}
+
+.profile-storage-mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+  padding: 16rpx 20rpx;
+  border: 1rpx solid rgba(11, 86, 97, 0.22);
+  border-radius: 18rpx;
+  background: #f0eadb;
+  box-shadow: 0 6rpx 16rpx rgba(10, 47, 53, 0.05);
+}
+
+.profile-storage-copy {
+  min-width: 0;
+}
+
+.profile-storage-label {
+  display: block;
+  font-size: 21rpx;
+  font-weight: 600;
+  color: #123b3e;
+}
+
+.profile-storage-hint {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 16rpx;
+  color: #5f7a71;
+}
+
+.profile-storage-toggle {
+  display: flex;
+  flex: 0 0 auto;
+  margin-left: 14rpx;
+  padding: 4rpx;
+  border-radius: 999rpx;
+  background: #ddd5c2;
+}
+
+.profile-storage-option {
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 18rpx;
+  color: #5f766e;
+}
+
+.profile-storage-active {
+  background: #073b4c;
+  color: #fbf0d9;
+}
+
+.form-card {
+  margin-bottom: 22rpx;
+  padding: 10rpx 28rpx 4rpx;
+  border: 1rpx solid rgba(16, 42, 46, 0.07);
+  border-radius: 28rpx;
+  background: #fcfaf4;
+  box-shadow: 0 18rpx 50rpx rgba(10, 47, 53, 0.04);
+}
+
+.section-label {
+  display: flex;
+  align-items: baseline;
+  padding: 22rpx 0 8rpx;
+}
+
+.section-label-main {
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #274c4e;
+}
+
+.section-label-en {
+  margin-left: 14rpx;
+  font-size: 13rpx;
+  letter-spacing: 2rpx;
+  color: #a1957c;
+}
+
+.field {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid rgba(16, 42, 46, 0.06);
+}
+
+.field-last {
+  border-bottom: 0;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 12rpx;
+  font-size: 21rpx;
+  letter-spacing: 1rpx;
+  color: #657c74;
+}
+
+.text-input,
+.date-picker-inner,
+.unit-input {
+  height: 74rpx;
+  padding: 0 20rpx;
+  border: 1rpx solid rgba(16, 42, 46, 0.09);
+  border-radius: 14rpx;
+  background: #f5f2e9;
+  font-size: 25rpx;
+  color: #173d40;
+}
+
+.text-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.input-placeholder {
+  color: #adb9b3;
+  font-size: 23rpx;
+}
+
+.two-col {
+  display: flex;
+}
+
+.field-half {
+  flex: 1;
+  min-width: 0;
+}
+
+.field-half + .field-half {
+  margin-left: 18rpx;
+}
+
+.field-hotel {
+  flex: 2;
+  min-width: 0;
+}
+
+.field-room {
+  flex: 1;
+  min-width: 0;
+  margin-left: 18rpx;
+}
+
+.section-divider {
+  display: flex;
+  align-items: baseline;
+  margin-top: 24rpx;
+  padding-top: 24rpx;
+  border-top: 1rpx solid rgba(16, 42, 46, 0.1);
+}
+
+.subsection-title {
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #2b5051;
+}
+
+.subsection-en {
+  margin-left: 12rpx;
+  font-size: 13rpx;
+  letter-spacing: 2rpx;
+  color: #a1957c;
+}
+
+.unit-input {
+  display: flex;
+  align-items: center;
+}
+
+.unit-value {
+  flex: 1;
+  height: 74rpx;
+  font-size: 26rpx;
+  color: #173d40;
+}
+
+.unit-text {
+  margin-left: 8rpx;
+  font-size: 19rpx;
+  color: #8a9b94;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid rgba(16, 42, 46, 0.06);
+}
+
+.switch-title {
+  display: block;
+  font-size: 23rpx;
+  color: #325456;
+}
+
+.switch-desc {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  color: #99a8a1;
+}
+
+.profile-switch {
+  transform: scale(0.82);
+  transform-origin: right center;
+}
+
+.date-picker {
+  display: block;
+}
+
+.date-picker-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.date-value {
+  font-size: 25rpx;
+  color: #173d40;
+}
+
+.date-placeholder {
+  font-size: 23rpx;
+  color: #adb9b3;
+}
+
+.date-caret {
+  font-size: 24rpx;
+  color: #8c9d96;
+}
+
+.field-help {
+  display: block;
+  margin: -4rpx 0 18rpx;
+  font-size: 17rpx;
+  line-height: 1.6;
+  color: #9aa9a2;
+}
+
+
+.equipment-note {
+  display: block;
+  padding: 4rpx 0 14rpx;
+  font-size: 19rpx;
+  line-height: 1.6;
+  color: #93a39b;
+}
+
+.equipment-list {
+  border-top: 1rpx solid rgba(16, 42, 46, 0.06);
+}
+
+.equipment-item {
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid rgba(16, 42, 46, 0.06);
+}
+
+.equipment-item:last-child {
+  border-bottom: 0;
+}
+
+.equipment-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.equipment-name-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.equipment-label {
+  font-size: 22rpx;
+  font-weight: 500;
+  color: #4e6a63;
+}
+
+.equipment-unset {
+  margin-left: 10rpx;
+  font-size: 15rpx;
+  color: #b2a58b;
+}
+
+.equipment-flags {
+  display: flex;
+  align-items: center;
+}
+
+.equipment-flag {
+  display: flex;
+  align-items: center;
+  margin-left: 12rpx;
+}
+
+.equipment-flag-label {
+  font-size: 16rpx;
+  color: #93a39b;
+}
+
+.equipment-switch {
+  margin-left: 2rpx;
+  transform: scale(0.62);
+  transform-origin: center;
+}
+
+.equipment-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 54rpx;
+  margin-top: 6rpx;
+  padding: 0 10rpx;
+  border-bottom: 1rpx solid rgba(11, 86, 97, 0.18);
+  font-size: 22rpx;
+  color: #173d40;
+}
+
+.custom-card {
+  padding-bottom: 24rpx;
+}
+
+.custom-list {
+  border-top: 1rpx solid rgba(16, 42, 46, 0.06);
+}
+
+.custom-row {
+  display: flex;
+  align-items: center;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid rgba(16, 42, 46, 0.06);
+}
+
+.custom-label {
+  flex: 0 0 180rpx;
+  height: 62rpx;
+  padding: 0 12rpx;
+  border: 1rpx solid rgba(16, 42, 46, 0.08);
+  border-radius: 12rpx;
+  background: #f5f2e9;
+  font-size: 21rpx;
+  color: #315456;
+}
+
+.custom-value {
+  flex: 1;
+  min-width: 0;
+  height: 62rpx;
+  margin-left: 10rpx;
+  padding: 0 12rpx;
+  border: 1rpx solid rgba(16, 42, 46, 0.08);
+  border-radius: 12rpx;
+  background: #f5f2e9;
+  font-size: 21rpx;
+  color: #315456;
+}
+
+.custom-remove {
+  flex: 0 0 48rpx;
+  width: 48rpx;
+  height: 48rpx;
+  margin-left: 8rpx;
+  border-radius: 50%;
+  font-size: 26rpx;
+  line-height: 44rpx;
+  text-align: center;
+  color: #a46452;
+  background: #f3eae3;
+}
+
+.add-custom {
+  margin-top: 14rpx;
+  padding: 14rpx 0;
+  border: 1rpx dashed rgba(11, 86, 97, 0.22);
+  border-radius: 14rpx;
+  text-align: center;
+  font-size: 19rpx;
+  color: #4d7772;
+}
+
+.profile-actions {
+  margin-top: 26rpx;
+}
+
+.recognize-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 84rpx;
+  margin-bottom: 14rpx;
+  padding: 0 26rpx;
+  border: 1rpx solid rgba(184, 155, 103, 0.36);
+  border-radius: 18rpx;
+  background: #f6f0e2;
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 24rpx;
+  letter-spacing: 1rpx;
+  color: #6c552f;
+}
+
+.recognize-button::after {
+  border: 0;
+}
+
+.recognize-arrow {
+  font-family: Georgia, serif;
+  font-size: 28rpx;
+}
+
+.save-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 96rpx;
+  padding: 0 30rpx;
+  border-radius: 18rpx;
+  background: #0b3d48;
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 27rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  color: #f7ead2;
+  box-shadow: 0 16rpx 34rpx rgba(7, 51, 60, 0.16);
+}
+
+.save-button::after,
+.export-button::after {
+  border: 0;
+}
+
+.save-button-disabled {
+  opacity: 0.7;
+}
+
+.save-button-hover {
+  opacity: 0.9;
+}
+
+.save-arrow {
+  font-family: Georgia, serif;
+  font-size: 34rpx;
+}
+
+.export-button {
+  width: 100%;
+  height: 86rpx;
+  margin-top: 14rpx;
+  border: 1rpx solid rgba(11, 61, 72, 0.24);
+  border-radius: 18rpx;
+  background: #f8f4e9;
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 25rpx;
+  letter-spacing: 1rpx;
+  color: #285957;
+}
+
+.export-button-hover {
+  background: #f1ebdd;
+}
+
+.privacy-note {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 24rpx;
+  padding: 0 4rpx;
+  font-size: 19rpx;
+  line-height: 1.7;
+  color: #91a099;
+}
+
+.privacy-dot {
+  flex: 0 0 8rpx;
+  width: 8rpx;
+  height: 8rpx;
+  margin: 11rpx 10rpx 0 0;
+  border-radius: 50%;
+  background: #b7a47f;
+}
+
+.profile-bottom-space {
+  height: calc(48rpx + env(safe-area-inset-bottom));
+}

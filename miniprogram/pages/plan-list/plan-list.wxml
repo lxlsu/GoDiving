@@ -1,0 +1,108 @@
+<view class="plans-page page-fade">
+  <view class="plans-hero">
+    <view class="hero-line"></view>
+    <text class="plans-kicker">DIVE PLANS</text>
+    <text class="plans-title">潜水计划</text>
+    <text class="plans-sub">可以保存多条行程，下一次潜水会自动显示最近的一条。</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-block">
+    <view class="loading-ring"></view>
+    <text>正在读取潜水计划…</text>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="load-error">
+    <text class="load-error-title">计划暂时无法读取</text>
+    <text class="load-error-desc">{{loadError}}</text>
+    <view class="retry-button" bindtap="retry">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{plans.length}}" class="plan-list">
+      <view
+        class="plan-card {{item.isPast ? 'plan-card-past' : ''}}"
+        wx:for="{{plans}}"
+        wx:key="_id"
+        data-id="{{item._id}}"
+        bindtap="onPlanCardTap"
+        hover-class="plan-card-hover"
+      >
+        <view class="plan-card-head">
+          <view wx:if="{{selecting}}" class="plan-select-box">
+            <view class="plan-select-dot {{item.selected ? 'plan-select-dot-active' : ''}}">{{item.selected ? '✓' : ''}}</view>
+          </view>
+          <view class="plan-title-wrap">
+            <text class="plan-destination">{{item.destination}}</text>
+            <text wx:if="{{item.storageMode === 'local'}}" class="plan-local-badge">本地</text>
+            <text wx:if="{{item.isNext}}" class="plan-next-badge">下一次</text>
+            <text wx:elif="{{item.isPast}}" class="plan-past-badge">已结束</text>
+          </view>
+          <text class="plan-cost">{{item.costLabel}}</text>
+        </view>
+
+        <view class="plan-meta-row">
+          <text class="plan-date">{{item.dateRangeLabel}}</text>
+          <text wx:if="{{item.shop}}" class="plan-shop">{{item.shop}}</text>
+        </view>
+
+        <view wx:if="{{item.flights.length}}" class="plan-flight-list">
+          <view class="plan-flight-row" wx:for="{{item.flights}}" wx:key="index" wx:for-item="flight">
+            <view class="plan-flight-top">
+              <text class="plan-flight-no">{{flight.carrierLabel || '—'}}</text>
+              <text class="plan-flight-duration">{{flight.duration || '—'}}</text>
+            </view>
+            <view class="plan-flight-bottom">
+              <text class="plan-flight-route">{{flight.from || '—'}} → {{flight.to || '—'}}</text>
+              <text class="plan-flight-time">起飞 {{flight.dateTimeShort || '—'}}</text>
+              <text class="plan-flight-arrival">到达 {{flight.arrivalDateTimeShort || '—'}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{item.taskSummary}}" class="plan-task-summary">{{item.taskSummary}}</view>
+
+        <view wx:if="{{item.costs.length}}" class="plan-costs">
+          <text
+            class="plan-cost-chip"
+            wx:for="{{item.costs}}"
+            wx:key="name"
+            wx:for-item="cost"
+          >{{cost.name}} ¥{{cost.amount}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else class="plans-empty">
+      <view class="empty-mark">＋</view>
+      <text class="empty-title">还没有潜水计划</text>
+      <text class="empty-desc">把目的地、往返时间、潜店和费用记下来，出发前不用再翻聊天记录。</text>
+    </view>
+
+    <view wx:if="{{selecting}}" class="selection-bar">
+      <text class="selection-count">已选 {{selectedCount}} 份计划</text>
+      <view class="selection-actions">
+        <button class="selection-cancel" bindtap="cancelSelect">取消</button>
+        <button
+          class="selection-export {{selectedCount ? '' : 'selection-export-disabled'}}"
+          disabled="{{!selectedCount || exporting}}"
+          bindtap="exportSelected"
+        >{{exporting ? '正在导出…' : '导出选中'}}</button>
+      </view>
+    </view>
+
+    <view wx:else class="plans-actions">
+      <button
+        wx:if="{{plans.length}}"
+        class="export-plans-button"
+        hover-class="export-plans-hover"
+        bindtap="startSelect"
+      >选择导出</button>
+      <button class="add-plan-button" hover-class="add-plan-hover" bindtap="addPlan">
+        <text>新建潜水计划</text>
+        <text class="add-plan-arrow">→</text>
+      </button>
+    </view>
+
+    <view class="plans-bottom-space"></view>
+  </block>
+</view>

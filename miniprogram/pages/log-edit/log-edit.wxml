@@ -1,0 +1,407 @@
+<view class="edit-page page-fade">
+  <view class="edit-hero">
+    <view class="hero-line"></view>
+    <text class="edit-kicker">{{isEdit ? 'EDIT DIVE' : 'NEW DIVE'}}</text>
+    <text class="edit-title">{{isEdit ? (isFreedive ? '修订自由潜记录' : '修订水肺记录') : '记录一次下潜'}}</text>
+    <text class="edit-sub">{{isFreedive ? '深度、次数与时长，是自由潜者写给海的信。' : '地点、日期与气瓶，都是回到那片蓝的坐标。'}}</text>
+  </view>
+
+  <view wx:if="{{!ready}}" class="loading-block">
+    <view class="loading-ring"></view>
+    <text>正在读取记录…</text>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="load-error">
+    <text class="load-error-title">这条记录没有找到</text>
+    <text class="load-error-desc">{{loadError}}</text>
+    <view class="load-retry" bindtap="retryLoad">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <view class="storage-mode-card">
+      <view class="storage-mode-copy">
+        <text class="storage-mode-label">保存到</text>
+        <text class="storage-mode-hint">{{storageMode === 'local' ? '只保存在本机，不上传云端' : '保存到微信云数据库'}}</text>
+      </view>
+      <view wx:if="{{!isEdit}}" class="storage-mode-toggle">
+        <view
+          class="storage-mode-option {{storageMode === 'cloud' ? 'storage-mode-active' : ''}}"
+          data-mode="cloud"
+          bindtap="onStorageModeChange"
+        >云存储</view>
+        <view
+          class="storage-mode-option {{storageMode === 'local' ? 'storage-mode-active' : ''}}"
+          data-mode="local"
+          bindtap="onStorageModeChange"
+        >本地</view>
+      </view>
+      <text wx:else class="storage-mode-locked">{{storageMode === 'local' ? '本地' : '云存储'}}</text>
+    </view>
+
+    <view wx:if="{{!isEdit}}" class="type-picker">
+      <view
+        class="type-option {{diveType === 'scuba' ? 'type-option-active' : ''}}"
+        data-type="scuba"
+        bindtap="onTypeSelect"
+      >
+        <view class="type-option-copy">
+          <text class="type-option-name">水肺潜水</text>
+          <text class="type-option-en">SCUBA DIVING</text>
+        </view>
+        <text class="type-option-desc">气瓶 · 多日行程</text>
+      </view>
+      <view
+        class="type-option {{diveType === 'freedive' ? 'type-option-active' : ''}}"
+        data-type="freedive"
+        bindtap="onTypeSelect"
+      >
+        <view class="type-option-copy">
+          <text class="type-option-name">自由潜</text>
+          <text class="type-option-en">FREEDIVING</text>
+        </view>
+        <text class="type-option-desc">深度 · 次数 · 时长</text>
+      </view>
+    </view>
+
+    <view wx:else class="type-lock">
+      <text class="type-lock-label">记录类型</text>
+      <text class="type-lock-value">{{isFreedive ? '自由潜' : '水肺潜水'}}</text>
+    </view>
+
+    <view class="form-card">
+      <view class="field-row">
+        <view class="field field-inline {{isFreedive ? 'field-full' : 'field-half'}}">
+          <view class="field-head">
+            <text class="field-label">潜水地点</text>
+            <text class="field-badge">必填</text>
+          </view>
+          <input
+            class="text-input {{errors.location ? 'input-error' : ''}}"
+            value="{{location}}"
+            maxlength="120"
+            placeholder="{{isFreedive ? '例如：三亚 · 后海' : '例如：菲律宾 · 图巴塔哈'}}"
+            placeholder-class="input-placeholder"
+            confirm-type="next"
+            bindinput="onLocationInput"
+          />
+          <text wx:if="{{errors.location}}" class="field-error">{{errors.location}}</text>
+        </view>
+
+        <view wx:if="{{!isFreedive}}" class="field field-inline field-half field-water">
+          <view class="field-head">
+            <text class="field-label">水温</text>
+            <text class="field-note">选填</text>
+          </view>
+          <view class="water-temp-row">
+            <input
+              class="water-temp-input"
+              type="digit"
+              value="{{waterTemp}}"
+              placeholder="例如 28"
+              placeholder-class="input-placeholder"
+              bindinput="onWaterTempInput"
+            />
+            <text class="water-temp-unit">°C</text>
+          </view>
+          <text wx:if="{{errors.waterTemp}}" class="field-error">{{errors.waterTemp}}</text>
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="field-head">
+          <text class="field-label">{{isFreedive ? '自由潜日期' : '下潜日期'}}</text>
+          <text wx:if="{{!isFreedive}}" class="field-note">开始 - 结束</text>
+        </view>
+
+        <block wx:if="{{!isFreedive}}">
+          <view class="date-range-row">
+            <picker
+              class="picker-card date-range-picker"
+              mode="date"
+              value="{{date}}"
+              start="2000-01-01"
+              end="{{today}}"
+              bindchange="onDateChange"
+            >
+              <text class="picker-label">开始</text>
+              <view class="picker-value-row">
+                <text class="picker-value">{{date}}</text>
+                <text class="picker-caret">⌄</text>
+              </view>
+            </picker>
+
+            <text class="date-range-separator">-</text>
+
+            <picker
+              class="picker-card date-range-picker"
+              mode="date"
+              value="{{endDate}}"
+              start="{{date}}"
+              end="{{today}}"
+              bindchange="onEndDateChange"
+            >
+              <text class="picker-label">结束</text>
+              <view class="picker-value-row">
+                <text class="picker-value">{{endDate}}</text>
+                <text class="picker-caret">⌄</text>
+              </view>
+            </picker>
+          </view>
+          <text wx:if="{{errors.endDate}}" class="field-error">{{errors.endDate}}</text>
+        </block>
+
+        <picker
+          wx:else
+          class="picker-card picker-card-full"
+          mode="date"
+          value="{{date}}"
+          start="2000-01-01"
+          end="{{today}}"
+          bindchange="onDateChange"
+        >
+          <text class="picker-label">日期</text>
+          <view class="picker-value-row">
+            <text class="picker-value">{{date}}</text>
+            <text class="picker-caret">⌄</text>
+          </view>
+        </picker>
+
+        <text wx:if="{{errors.date}}" class="field-error">{{errors.date}}</text>
+      </view>
+
+      <block wx:if="{{!isFreedive}}">
+        <view class="field field-bottle">
+          <view class="field-head">
+            <view class="bottle-heading">
+              <text class="field-label">本次瓶数</text>
+              <text class="field-note">保存后自动累加总瓶数</text>
+            </view>
+          </view>
+
+          <view class="bottle-panel">
+            <view
+              class="step-button {{bottleCount <= 1 ? 'step-disabled' : ''}}"
+              hover-class="step-hover"
+              bindtap="decreaseBottle"
+            >−</view>
+            <view class="bottle-value">
+              <text class="bottle-number">{{bottleCount}}</text>
+              <text class="bottle-unit">瓶</text>
+            </view>
+            <view class="step-button" hover-class="step-hover" bindtap="increaseBottle">＋</view>
+          </view>
+
+          <view class="quick-row">
+            <text class="quick-label">常用</text>
+            <view
+              wx:for="{{quickBottles}}"
+              wx:key="*this"
+              class="quick-chip {{bottleCount === item ? 'quick-chip-active' : ''}}"
+              data-value="{{item}}"
+              bindtap="selectBottle"
+            >{{item}} 瓶</view>
+          </view>
+          <text wx:if="{{errors.bottle}}" class="field-error">{{errors.bottle}}</text>
+        </view>
+
+        <view class="field">
+          <view class="field-head">
+            <text class="field-label">潜点信息</text>
+            <text class="field-note">可添加多个潜点和时间</text>
+          </view>
+          <view class="site-list">
+            <view class="site-swipe" wx:for="{{diveSites}}" wx:key="key">
+              <view class="site-delete" data-index="{{index}}" catchtap="removeDiveSite">删除</view>
+              <view
+                class="site-row site-swipe-row"
+                style="transform: translateX({{item.swipeOffset}}px);"
+                data-index="{{index}}"
+                bindtouchstart="onSiteTouchStart"
+                bindtouchmove="onSiteTouchMove"
+                bindtouchend="onSiteTouchEnd"
+                bindtouchcancel="onSiteTouchEnd"
+              >
+                <input
+                  class="site-name"
+                  value="{{item.name}}"
+                  maxlength="120"
+                  data-index="{{index}}"
+                  placeholder="潜点名称"
+                  placeholder-class="input-placeholder"
+                  bindinput="onSiteNameInput"
+                />
+                <picker
+                  class="site-time"
+                  mode="time"
+                  value="{{item.time}}"
+                  data-index="{{index}}"
+                  bindchange="onSiteTimeChange"
+                >
+                  <text class="site-time-value {{item.time ? '' : 'site-time-empty'}}">{{item.time || '时间'}}</text>
+                </picker>
+              </view>
+            </view>
+          </view>
+          <view class="site-add" bindtap="addDiveSite">＋ 添加潜点</view>
+        </view>
+      </block>
+
+      <block wx:else>
+        <view class="field">
+          <view class="field-head">
+            <text class="field-label">最大深度</text>
+            <text class="field-note">单次最深深度</text>
+          </view>
+          <view class="depth-panel">
+            <input
+              class="depth-input"
+              type="digit"
+              value="{{maxDepth}}"
+              placeholder="0.0"
+              placeholder-class="input-placeholder"
+              bindinput="onMaxDepthInput"
+            />
+            <text class="depth-unit">米</text>
+          </view>
+          <text wx:if="{{errors.maxDepth}}" class="field-error">{{errors.maxDepth}}</text>
+        </view>
+
+        <view class="field">
+          <view class="field-head">
+            <text class="field-label">潜水次数</text>
+            <text class="field-note">本次自由潜的下潜次数</text>
+          </view>
+          <view class="depth-panel">
+            <input
+              class="depth-input"
+              type="number"
+              value="{{freediveCount}}"
+              placeholder="1"
+              placeholder-class="input-placeholder"
+              bindinput="onFreediveCountInput"
+            />
+            <text class="depth-unit">次</text>
+          </view>
+          <text wx:if="{{errors.freediveCount}}" class="field-error">{{errors.freediveCount}}</text>
+        </view>
+
+        <view class="field">
+          <view class="field-head">
+            <text class="field-label">水下时间</text>
+            <text class="field-note">可选，可留空</text>
+          </view>
+          <view class="breath-panel">
+            <view class="breath-part">
+              <input
+                class="breath-input"
+                type="number"
+                value="{{underwaterMinutes}}"
+                placeholder="0"
+                placeholder-class="input-placeholder"
+                bindinput="onUnderwaterMinutesInput"
+              />
+              <text class="breath-unit">分</text>
+            </view>
+            <text class="breath-colon">:</text>
+            <view class="breath-part">
+              <input
+                class="breath-input"
+                type="number"
+                value="{{underwaterSeconds}}"
+                placeholder="00"
+                placeholder-class="input-placeholder"
+                bindinput="onUnderwaterSecondsInput"
+              />
+              <text class="breath-unit">秒</text>
+            </view>
+          </view>
+          <text wx:if="{{errors.underwater}}" class="field-error">{{errors.underwater}}</text>
+        </view>
+
+        <view class="field">
+          <view class="field-head">
+            <text class="field-label">单次最长时间</text>
+            <text class="field-note">可选，可留空</text>
+          </view>
+          <view class="breath-panel">
+            <view class="breath-part">
+              <input
+                class="breath-input"
+                type="number"
+                value="{{longestMinutes}}"
+                placeholder="0"
+                placeholder-class="input-placeholder"
+                bindinput="onLongestMinutesInput"
+              />
+              <text class="breath-unit">分</text>
+            </view>
+            <text class="breath-colon">:</text>
+            <view class="breath-part">
+              <input
+                class="breath-input"
+                type="number"
+                value="{{longestSeconds}}"
+                placeholder="00"
+                placeholder-class="input-placeholder"
+                bindinput="onLongestSecondsInput"
+              />
+              <text class="breath-unit">秒</text>
+            </view>
+          </view>
+          <text wx:if="{{errors.duration}}" class="field-error">{{errors.duration}}</text>
+        </view>
+
+        <view class="field">
+          <view class="field-head">
+            <text class="field-label">水体类型</text>
+            <text class="field-note">可选</text>
+          </view>
+          <picker
+            mode="selector"
+            range="{{waterTypeOptions}}"
+            value="{{waterTypeIndex}}"
+            bindchange="onWaterTypeChange"
+          >
+            <view class="water-type-picker">
+              <text class="{{waterType ? 'water-type-value' : 'water-type-placeholder'}}">{{waterType || '请选择'}}</text>
+              <text class="water-type-caret">⌄</text>
+            </view>
+          </picker>
+        </view>
+      </block>
+
+      <view class="field field-last">
+        <view class="field-head">
+          <text class="field-label">潜水手记</text>
+          <text class="field-note">{{notesLength}} / 500</text>
+        </view>
+        <textarea
+          class="note-input"
+          value="{{notes}}"
+          maxlength="500"
+          auto-height
+          placeholder="能见度、水温、遇见的海洋生物，或只是那一刻的心情…"
+          placeholder-class="input-placeholder"
+          bindinput="onNotesInput"
+        ></textarea>
+      </view>
+    </view>
+
+    <view class="storage-note">
+      <view class="storage-dot"></view>
+      <text>{{isFreedive ? '保存后会加入自由潜记录，并更新最近一次潜水' : '保存后会写入云数据库，并计入你的累计瓶数'}}</text>
+    </view>
+
+    <button
+      class="save-button {{saving ? 'save-button-disabled' : ''}}"
+      hover-class="save-button-hover"
+      disabled="{{saving}}"
+      bindtap="save"
+    >
+      <text>{{saving ? '正在保存…' : '保存潜水记录'}}</text>
+      <text wx:if="{{!saving}}" class="save-arrow">→</text>
+    </button>
+
+    <view class="edit-bottom-space"></view>
+  </block>
+</view>

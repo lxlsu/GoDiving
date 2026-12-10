@@ -1,0 +1,1118 @@
+.plan-page {
+  min-height: 100vh;
+  padding: 48rpx 32rpx 0;
+  background: #f3f1e9;
+}
+
+.plan-hero {
+  padding: 0 4rpx 34rpx;
+}
+
+.hero-line {
+  width: 54rpx;
+  height: 4rpx;
+  margin-bottom: 22rpx;
+  background: #b89b67;
+}
+
+.plan-kicker {
+  display: block;
+  font-size: 18rpx;
+  letter-spacing: 5rpx;
+  color: #987f56;
+}
+
+.plan-title {
+  display: block;
+  margin-top: 10rpx;
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 64rpx;
+  font-weight: 600;
+  letter-spacing: 3rpx;
+  color: #123b3e;
+}
+
+.plan-sub {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 23rpx;
+  line-height: 1.7;
+  color: #6d817a;
+}
+
+.autosave-status {
+  display: flex;
+  align-items: center;
+  margin: -8rpx 0 18rpx;
+  padding: 10rpx 4rpx;
+  font-size: 18rpx;
+  color: #8d9e96;
+}
+
+.autosave-dot {
+  flex: 0 0 8rpx;
+  width: 8rpx;
+  height: 8rpx;
+  margin-right: 10rpx;
+  border-radius: 50%;
+  background: #9eb0a8;
+}
+
+.autosave-saving {
+  color: #8a7a59;
+}
+
+.autosave-saving .autosave-dot {
+  background: #b89b67;
+  animation: planAutosavePulse 0.9s ease-in-out infinite;
+}
+
+.autosave-saved {
+  color: #5f8075;
+}
+
+.autosave-saved .autosave-dot {
+  background: #6f9b86;
+}
+
+.autosave-waiting {
+  color: #9a8b6f;
+}
+
+.autosave-error {
+  color: #a05b48;
+}
+
+.autosave-error .autosave-dot {
+  background: #b06a53;
+}
+
+@keyframes planAutosavePulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.loading-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80rpx 0;
+  font-size: 22rpx;
+  color: #8b9d96;
+}
+
+.loading-ring {
+  width: 38rpx;
+  height: 38rpx;
+  margin-bottom: 20rpx;
+  border: 3rpx solid rgba(11, 86, 97, 0.18);
+  border-top-color: #0b5661;
+  border-radius: 50%;
+  animation: planSpin 0.8s linear infinite;
+}
+
+@keyframes planSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.inline-error {
+  margin-bottom: 20rpx;
+  padding: 22rpx 24rpx;
+  border: 1rpx solid rgba(164, 86, 63, 0.18);
+  border-radius: 18rpx;
+  background: #f8eee8;
+}
+
+.inline-error-title {
+  display: block;
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 25rpx;
+  color: #7f4e3f;
+}
+
+.inline-error-desc {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 19rpx;
+  line-height: 1.6;
+  color: #a17c6f;
+}
+
+.plan-storage-mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+  padding: 16rpx 20rpx;
+  border: 1rpx solid rgba(11, 86, 97, 0.22);
+  border-radius: 18rpx;
+  background: #f0eadb;
+  box-shadow: 0 6rpx 16rpx rgba(10, 47, 53, 0.05);
+}
+
+.plan-storage-copy {
+  min-width: 0;
+}
+
+.plan-storage-label {
+  display: block;
+  font-size: 21rpx;
+  font-weight: 600;
+  color: #123b3e;
+}
+
+.plan-storage-hint {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 16rpx;
+  color: #5f7a71;
+}
+
+.plan-storage-toggle {
+  display: flex;
+  flex: 0 0 auto;
+  margin-left: 14rpx;
+  padding: 4rpx;
+  border-radius: 999rpx;
+  background: #ddd5c2;
+}
+
+.plan-storage-option {
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 18rpx;
+  color: #5f766e;
+}
+
+.plan-storage-active {
+  background: #073b4c;
+  color: #fbf0d9;
+}
+
+.plan-storage-locked {
+  margin-left: 14rpx;
+  font-size: 18rpx;
+  color: #6f8f84;
+}
+
+.form-card {
+  margin-bottom: 22rpx;
+  padding: 10rpx 28rpx 4rpx;
+  border: 1rpx solid rgba(16, 42, 46, 0.07);
+  border-radius: 28rpx;
+  background: #fcfaf4;
+  box-shadow: 0 18rpx 50rpx rgba(10, 47, 53, 0.04);
+}
+
+.field {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid rgba(16, 42, 46, 0.06);
+}
+
+.field-shop {
+  border-bottom: 0;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 12rpx;
+  font-size: 21rpx;
+  letter-spacing: 1rpx;
+  color: #657c74;
+}
+
+.field-label-strong {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #274c4e;
+}
+
+.text-input {
+  width: 100%;
+  height: 74rpx;
+  padding: 0 20rpx;
+  box-sizing: border-box;
+  border: 1rpx solid rgba(16, 42, 46, 0.09);
+  border-radius: 14rpx;
+  background: #f5f2e9;
+  font-size: 25rpx;
+  color: #173d40;
+}
+
+.destination-input {
+  height: 84rpx;
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.shop-input {
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 29rpx;
+  font-weight: 600;
+}
+
+.input-placeholder {
+  color: #adb9b3;
+  font-size: 23rpx;
+}
+
+.section-label {
+  display: flex;
+  align-items: baseline;
+  padding: 22rpx 0 12rpx;
+}
+
+.section-label-main {
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #274c4e;
+}
+
+.section-label-en {
+  margin-left: 14rpx;
+  font-size: 13rpx;
+  letter-spacing: 2rpx;
+  color: #a1957c;
+}
+
+.trip-card {
+  padding: 20rpx 22rpx;
+  border: 1rpx solid rgba(16, 42, 46, 0.08);
+  border-radius: 18rpx;
+  background: #f5f2e9;
+}
+
+.trip-card-return {
+  margin-top: 12rpx;
+}
+
+.trip-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14rpx;
+}
+
+.trip-title {
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #2d5253;
+}
+
+.trip-en {
+  font-size: 12rpx;
+  letter-spacing: 2rpx;
+  color: #a5a08d;
+}
+
+.trip-row {
+  display: flex;
+}
+
+.trip-picker {
+  display: flex;
+  flex-direction: column;
+  padding: 10rpx 0;
+}
+
+.trip-picker-date {
+  flex: 1;
+  min-width: 0;
+}
+
+.trip-picker-time {
+  flex: 0 0 180rpx;
+  margin-left: 18rpx;
+  padding-left: 18rpx;
+  border-left: 1rpx solid rgba(16, 42, 46, 0.08);
+}
+
+.trip-label {
+  font-size: 17rpx;
+  color: #96a59e;
+}
+
+.trip-value {
+  margin-top: 5rpx;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 25rpx;
+  color: #224b4d;
+}
+
+.prep-card {
+  padding-bottom: 24rpx;
+}
+
+.flight-table-scroll {
+  width: 100%;
+  margin-top: 12rpx;
+}
+
+.flight-table {
+  width: 100%;
+  overflow: hidden;
+  border: 1rpx solid rgba(16, 42, 46, 0.09);
+  border-radius: 14rpx;
+  background: #f9f6ed;
+}
+
+.flight-table-head {
+  display: flex;
+  background: #ece7da;
+}
+
+.flight-swipe {
+  position: relative;
+  overflow: hidden;
+  border-top: 1rpx solid rgba(16, 42, 46, 0.08);
+  background: #a4563f;
+}
+
+.flight-delete {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 78rpx;
+  background: #a4563f;
+  font-size: 15rpx;
+  color: #fff5ea;
+}
+
+.flight-table-row {
+  display: flex;
+  border-top: 1rpx solid rgba(16, 42, 46, 0.08);
+}
+
+.flight-swipe-row {
+  position: relative;
+  z-index: 1;
+  background: #f9f6ed;
+  transition: transform 120ms ease;
+  will-change: transform;
+}
+
+.ft-cell {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 8rpx 6rpx;
+  box-sizing: border-box;
+  border-right: 1rpx solid rgba(16, 42, 46, 0.07);
+  font-size: 23rpx;
+  color: #60766f;
+}
+
+.flight-table-head .ft-cell {
+  padding: 8rpx 6rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  color: #6e7d74;
+}
+
+.ft-endpoint-head {
+  display: block;
+  overflow: hidden;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.ft-header-sub {
+  display: inline;
+  margin-left: 2rpx;
+  font-size: 13rpx;
+  font-weight: 400;
+  color: #8c9b93;
+  white-space: nowrap;
+}
+
+.ft-cell:last-child {
+  border-right: 0;
+}
+
+.ft-no {
+  flex: 0 0 22%;
+}
+
+.ft-flight-cell {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.ft-carrier-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 1rpx 0;
+}
+
+.ft-airline-text,
+.ft-flightno-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ft-airline-text {
+  font-size: 20rpx;
+  color: #60766f;
+}
+
+.ft-flightno-text {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 23rpx;
+  color: #234a4c;
+}
+
+.ft-endpoint {
+  flex: 0 0 30%;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.ft-endpoint-arrival {
+  flex: 0 0 30%;
+}
+
+.ft-duration {
+  flex: 0 0 18%;
+  font-size: 23rpx;
+}
+
+.ft-duration-auto {
+  justify-content: center;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20rpx;
+}
+
+.ft-endpoint-place {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.ft-endpoint-time {
+  display: flex;
+  align-items: center;
+  margin-top: 1rpx;
+}
+
+.ft-datetime-picker {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ft-datetime-text {
+  display: block;
+  overflow: hidden;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21rpx;
+  color: #294f50;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ft-time-picker {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ft-time-picker-right {
+  flex: 0 0 56rpx;
+  margin-left: 2rpx;
+  text-align: right;
+}
+
+.ft-select {
+  justify-content: space-between;
+}
+
+.ft-place-text {
+  overflow: hidden;
+  font-size: 20rpx;
+  color: #294f50;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ft-time-text {
+  display: block;
+  overflow: hidden;
+  padding: 1rpx 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18rpx;
+  color: #294f50;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ft-place-empty {
+  color: #adb9b3;
+  font-size: 18rpx;
+}
+
+
+
+.prep-divider {
+  display: flex;
+  align-items: baseline;
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(16, 42, 46, 0.08);
+}
+
+.prep-divider-first {
+  margin-top: 12rpx;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.flight-list {
+  margin-top: 10rpx;
+}
+
+.flight-item {
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid rgba(16, 42, 46, 0.06);
+}
+
+.flight-item:last-child {
+  border-bottom: 0;
+}
+
+.flight-row {
+  display: flex;
+  align-items: center;
+}
+
+.flight-picker {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  min-width: 0;
+  padding: 10rpx 12rpx;
+  border: 1rpx solid rgba(16, 42, 46, 0.08);
+  border-radius: 12rpx;
+  background: #f5f2e9;
+}
+
+.flight-picker-time {
+  flex: 0 0 180rpx;
+  margin-left: 10rpx;
+}
+
+.flight-picker-label {
+  margin-right: 8rpx;
+  font-size: 16rpx;
+  color: #99a8a1;
+}
+
+.flight-picker-value {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21rpx;
+  color: #294f50;
+}
+
+.flight-picker-empty {
+  font-family: inherit;
+  color: #adb9b3;
+}
+
+.flight-remove {
+  margin-top: 0;
+}
+
+.flight-route-row {
+  display: flex;
+  align-items: center;
+  margin-top: 10rpx;
+}
+
+.flight-place-picker {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  padding: 12rpx;
+  border: 1rpx solid rgba(16, 42, 46, 0.08);
+  border-radius: 12rpx;
+  background: #f5f2e9;
+}
+
+.flight-place-label {
+  margin-right: 8rpx;
+  font-size: 16rpx;
+  color: #99a8a1;
+}
+
+.flight-place-value {
+  flex: 1;
+  overflow: hidden;
+  font-size: 21rpx;
+  color: #294f50;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flight-place-empty {
+  color: #adb9b3;
+}
+
+.flight-place-caret {
+  margin-left: 6rpx;
+  font-size: 18rpx;
+  color: #9aa9a2;
+}
+
+.flight-route-arrow {
+  margin: 0 8rpx;
+  font-size: 22rpx;
+  color: #a8b5ae;
+}
+
+.flight-no-row {
+  display: flex;
+  align-items: center;
+}
+
+.flight-no {
+  flex: 1;
+  min-width: 0;
+  height: 56rpx;
+  padding: 0 8rpx;
+  border-bottom: 1rpx solid rgba(11, 86, 97, 0.2);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24rpx;
+  color: #234a4c;
+}
+
+.flight-duration {
+  width: 100%;
+  box-sizing: border-box;
+  height: 46rpx;
+  margin-top: 8rpx;
+  padding: 0 8rpx;
+  border-bottom: 1rpx solid rgba(11, 86, 97, 0.16);
+  font-size: 21rpx;
+  color: #6e837b;
+}
+
+.prep-title {
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #2d5253;
+}
+
+.prep-en {
+  margin-left: 10rpx;
+  font-size: 12rpx;
+  letter-spacing: 2rpx;
+  color: #a5a08d;
+}
+
+.booking-list,
+.todo-list {
+  margin-top: 10rpx;
+}
+
+.booking-row,
+.todo-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid rgba(16, 42, 46, 0.06);
+}
+
+.booking-row:last-child,
+.todo-row:last-child {
+  border-bottom: 0;
+}
+
+.check-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36rpx;
+  width: 36rpx;
+  height: 36rpx;
+  margin-top: 12rpx;
+  border: 1.5rpx solid rgba(11, 86, 97, 0.4);
+  border-radius: 8rpx;
+  font-size: 22rpx;
+  line-height: 1;
+  color: #f7ead2;
+}
+
+.check-box-done {
+  border-color: #0b5661;
+  background: #0b5661;
+}
+
+.booking-copy {
+  flex: 1;
+  min-width: 0;
+  margin-left: 12rpx;
+}
+
+.booking-name,
+.booking-detail {
+  width: 100%;
+  height: 44rpx;
+  padding: 0 4rpx;
+  font-size: 22rpx;
+  color: #234a4c;
+}
+
+.booking-name {
+  font-weight: 500;
+}
+
+.booking-detail {
+  font-size: 19rpx;
+  color: #879991;
+}
+
+.todo-text {
+  flex: 1;
+  min-width: 0;
+  height: 54rpx;
+  margin-left: 12rpx;
+  padding: 0 4rpx;
+  font-size: 22rpx;
+  color: #234a4c;
+}
+
+.todo-text-done {
+  color: #9caaa3;
+  text-decoration: line-through;
+}
+
+.row-remove {
+  flex: 0 0 44rpx;
+  width: 44rpx;
+  height: 44rpx;
+  margin-left: 6rpx;
+  border-radius: 50%;
+  font-size: 24rpx;
+  line-height: 40rpx;
+  text-align: center;
+  color: #a46452;
+  background: #f3eae3;
+}
+
+.add-row {
+  margin-top: 12rpx;
+  padding: 12rpx 0;
+  border: 1rpx dashed rgba(11, 86, 97, 0.22);
+  border-radius: 12rpx;
+  text-align: center;
+  font-size: 19rpx;
+  color: #4d7772;
+}
+
+.cost-card {
+  padding-bottom: 24rpx;
+}
+
+.cost-list {
+  border-top: 1rpx solid rgba(16, 42, 46, 0.06);
+}
+
+.cost-row {
+  display: flex;
+  align-items: center;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid rgba(16, 42, 46, 0.06);
+}
+
+.cost-name {
+  flex: 1;
+  min-width: 0;
+  height: 64rpx;
+  padding: 0 14rpx;
+  border: 1rpx solid rgba(16, 42, 46, 0.08);
+  border-radius: 12rpx;
+  background: #f5f2e9;
+  font-size: 22rpx;
+  color: #244a4c;
+}
+
+.cost-amount-wrap {
+  display: flex;
+  align-items: center;
+  flex: 0 0 190rpx;
+  height: 64rpx;
+  margin-left: 12rpx;
+  padding: 0 14rpx;
+  border: 1rpx solid rgba(16, 42, 46, 0.08);
+  border-radius: 12rpx;
+  background: #f5f2e9;
+}
+
+.cost-currency {
+  font-size: 20rpx;
+  color: #a68d61;
+}
+
+.cost-amount {
+  flex: 1;
+  min-width: 0;
+  height: 64rpx;
+  margin-left: 4rpx;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24rpx;
+  color: #244a4c;
+}
+
+.cost-remove {
+  flex: 0 0 54rpx;
+  width: 54rpx;
+  height: 54rpx;
+  margin-left: 8rpx;
+  border-radius: 50%;
+  font-size: 28rpx;
+  line-height: 50rpx;
+  text-align: center;
+  color: #a46452;
+  background: #f3eae3;
+}
+
+.add-cost {
+  margin-top: 16rpx;
+  padding: 14rpx 0;
+  border: 1rpx dashed rgba(11, 86, 97, 0.24);
+  border-radius: 14rpx;
+  text-align: center;
+  font-size: 20rpx;
+  color: #4d7772;
+}
+
+.cost-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 20rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid rgba(16, 42, 46, 0.08);
+}
+
+.cost-total-label {
+  font-size: 21rpx;
+  letter-spacing: 1rpx;
+  color: #70877f;
+}
+
+.cost-total-value {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 40rpx;
+  color: #173d40;
+}
+
+.plan-actions {
+  margin-top: 26rpx;
+}
+
+.save-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 96rpx;
+  padding: 0 30rpx;
+  border-radius: 18rpx;
+  background: #0b3d48;
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 27rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  color: #f7ead2;
+  box-shadow: 0 16rpx 34rpx rgba(7, 51, 60, 0.16);
+}
+
+.save-button::after,
+.delete-button::after {
+  border: 0;
+}
+
+.save-button-disabled {
+  opacity: 0.7;
+}
+
+.save-button-hover {
+  opacity: 0.9;
+}
+
+.save-arrow {
+  font-family: Georgia, serif;
+  font-size: 34rpx;
+}
+
+.delete-button {
+  width: 100%;
+  height: 78rpx;
+  margin-top: 14rpx;
+  border: 1rpx solid rgba(164, 86, 63, 0.24);
+  border-radius: 16rpx;
+  background: transparent;
+  font-size: 21rpx;
+  letter-spacing: 1rpx;
+  color: #a05c49;
+}
+
+.delete-button-hover {
+  background: #f6ece7;
+}
+
+.privacy-note {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 24rpx;
+  padding: 0 4rpx;
+  font-size: 19rpx;
+  line-height: 1.7;
+  color: #91a099;
+}
+
+.privacy-dot {
+  flex: 0 0 8rpx;
+  width: 8rpx;
+  height: 8rpx;
+  margin: 11rpx 10rpx 0 0;
+  border-radius: 50%;
+  background: #b7a47f;
+}
+
+.plan-bottom-space {
+  height: calc(48rpx + env(safe-area-inset-bottom));
+}
+
+.place-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(5, 31, 38, 0.55);
+}
+
+.place-panel {
+  width: 100%;
+  max-height: 82vh;
+  padding: 28rpx 28rpx calc(28rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  border-radius: 28rpx 28rpx 0 0;
+  background: #fbf7ed;
+}
+
+.place-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.place-panel-title {
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #234a4c;
+}
+
+.place-panel-close {
+  width: 52rpx;
+  height: 52rpx;
+  font-size: 36rpx;
+  line-height: 46rpx;
+  text-align: center;
+  color: #889b93;
+}
+
+.place-search {
+  width: 100%;
+  height: 76rpx;
+  margin-top: 16rpx;
+  padding: 0 20rpx;
+  box-sizing: border-box;
+  border: 1rpx solid rgba(16, 42, 46, 0.1);
+  border-radius: 14rpx;
+  background: #f3efe4;
+  font-size: 23rpx;
+  color: #234a4c;
+}
+
+.place-list {
+  height: 55vh;
+  margin-top: 14rpx;
+}
+
+.place-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 6rpx;
+  border-bottom: 1rpx solid rgba(16, 42, 46, 0.07);
+}
+
+.place-option-main {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.place-option-name {
+  font-size: 24rpx;
+  color: #244a4c;
+}
+
+.place-option-code {
+  margin-left: 10rpx;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17rpx;
+  color: #a18b65;
+}
+
+.place-option-region {
+  margin-left: 16rpx;
+  font-size: 17rpx;
+  color: #95a59d;
+}
+
+.place-custom {
+  margin-top: 16rpx;
+  padding: 22rpx;
+  border: 1rpx dashed rgba(11, 86, 97, 0.28);
+  border-radius: 14rpx;
+  text-align: center;
+  font-size: 21rpx;
+  color: #376c65;
+}
+
+.place-none {
+  padding: 30rpx;
+  text-align: center;
+  font-size: 20rpx;
+  color: #9aa9a2;
+}

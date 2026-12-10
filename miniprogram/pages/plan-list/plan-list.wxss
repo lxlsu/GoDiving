@@ -1,0 +1,466 @@
+.plans-page {
+  min-height: 100vh;
+  padding: 48rpx 32rpx 0;
+  background: #f3f1e9;
+}
+
+.plans-hero {
+  padding: 0 4rpx 34rpx;
+}
+
+.hero-line {
+  width: 54rpx;
+  height: 4rpx;
+  margin-bottom: 22rpx;
+  background: #b89b67;
+}
+
+.plans-kicker {
+  display: block;
+  font-size: 18rpx;
+  letter-spacing: 5rpx;
+  color: #987f56;
+}
+
+.plans-title {
+  display: block;
+  margin-top: 10rpx;
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 64rpx;
+  font-weight: 600;
+  letter-spacing: 3rpx;
+  color: #123b3e;
+}
+
+.plans-sub {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 23rpx;
+  line-height: 1.7;
+  color: #6d817a;
+}
+
+.loading-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80rpx 0;
+  font-size: 22rpx;
+  color: #8b9d96;
+}
+
+.loading-ring {
+  width: 38rpx;
+  height: 38rpx;
+  margin-bottom: 20rpx;
+  border: 3rpx solid rgba(11, 86, 97, 0.18);
+  border-top-color: #0b5661;
+  border-radius: 50%;
+  animation: plansSpin 0.8s linear infinite;
+}
+
+@keyframes plansSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.load-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60rpx 30rpx;
+  border: 1rpx solid rgba(164, 86, 63, 0.18);
+  border-radius: 24rpx;
+  background: #f8eee8;
+}
+
+.load-error-title {
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 30rpx;
+  color: #7f4e3f;
+}
+
+.load-error-desc {
+  margin-top: 12rpx;
+  font-size: 20rpx;
+  line-height: 1.6;
+  text-align: center;
+  color: #a17c6f;
+}
+
+.retry-button {
+  margin-top: 24rpx;
+  padding: 14rpx 34rpx;
+  border: 1rpx solid rgba(127, 78, 63, 0.24);
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  color: #7f4e3f;
+}
+
+.plan-list {
+  padding-bottom: 8rpx;
+}
+
+.plan-card {
+  margin-bottom: 18rpx;
+  padding: 24rpx 24rpx 20rpx;
+  border: 1rpx solid rgba(16, 42, 46, 0.08);
+  border-radius: 22rpx;
+  background: #fcfaf4;
+  box-shadow: 0 12rpx 32rpx rgba(10, 47, 53, 0.045);
+}
+
+.plan-card-past {
+  opacity: 0.66;
+}
+
+.plan-card-hover {
+  opacity: 0.85;
+}
+
+.plan-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.plan-title-wrap {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.plan-destination {
+  max-width: 360rpx;
+  overflow: hidden;
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 35rpx;
+  font-weight: 700;
+  color: #1e4447;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-local-badge {
+  margin-left: 8rpx;
+  padding: 4rpx 10rpx;
+  border-radius: 999rpx;
+  background: #e7e0ce;
+  font-size: 14rpx;
+  color: #7a6a4a;
+}
+
+.plan-next-badge,
+.plan-past-badge {
+  margin-left: 10rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 999rpx;
+  font-size: 15rpx;
+}
+
+.plan-next-badge {
+  background: #e9efe7;
+  color: #4e7769;
+}
+
+.plan-past-badge {
+  background: #eee9df;
+  color: #988e7d;
+}
+
+.plan-cost {
+  margin-left: 16rpx;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 27rpx;
+  color: #9a7d4c;
+}
+
+.plan-meta-row {
+  display: flex;
+  align-items: baseline;
+  margin-top: 12rpx;
+}
+
+.plan-date {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21rpx;
+  color: #4f716c;
+}
+
+.plan-shop {
+  margin-left: 14rpx;
+  overflow: hidden;
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #6f8880;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-flight-list {
+  margin-top: 12rpx;
+  padding: 10rpx 12rpx;
+  border-radius: 12rpx;
+  background: #f5f1e6;
+}
+
+.plan-flight-row {
+  padding: 7rpx 0;
+  border-bottom: 1rpx solid rgba(16, 42, 46, 0.06);
+  color: #55706a;
+}
+
+.plan-flight-row:last-child {
+  border-bottom: 0;
+}
+
+.plan-flight-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.plan-flight-bottom {
+  display: flex;
+  align-items: center;
+  margin-top: 3rpx;
+}
+
+.plan-flight-no {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20rpx;
+  color: #2f5555;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-flight-route {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 18rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-flight-time {
+  flex: 0 0 170rpx;
+  margin-left: 8rpx;
+  overflow: hidden;
+  font-size: 17rpx;
+  color: #7d8f87;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-flight-arrival {
+  flex: 0 0 170rpx;
+  margin-left: 8rpx;
+  overflow: hidden;
+  font-size: 17rpx;
+  color: #7d8f87;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-flight-duration {
+  flex: 0 0 auto;
+  margin-left: 12rpx;
+  font-size: 19rpx;
+  color: #9a7d4c;
+  text-align: right;
+}
+
+.plan-task-summary {
+  margin-top: 10rpx;
+  font-size: 17rpx;
+  color: #7f9088;
+}
+
+.plan-costs {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 14rpx;
+}
+
+.plan-cost-chip {
+  margin: 0 8rpx 6rpx 0;
+  padding: 5rpx 10rpx;
+  border-radius: 8rpx;
+  background: #f2eee3;
+  font-size: 16rpx;
+  color: #8a7a60;
+}
+
+.plans-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 70rpx 40rpx;
+  border: 1rpx solid rgba(16, 42, 46, 0.07);
+  border-radius: 26rpx;
+  background: #fcfaf4;
+  text-align: center;
+}
+
+.empty-mark {
+  width: 66rpx;
+  height: 66rpx;
+  margin-bottom: 18rpx;
+  border: 1rpx solid rgba(11, 86, 97, 0.22);
+  border-radius: 50%;
+  font-size: 34rpx;
+  line-height: 64rpx;
+  color: #63857e;
+}
+
+.empty-title {
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #2b5051;
+}
+
+.empty-desc {
+  margin-top: 12rpx;
+  font-size: 20rpx;
+  line-height: 1.7;
+  color: #8d9e96;
+}
+
+.plan-select-box {
+  flex: 0 0 auto;
+  margin: 2rpx 14rpx 0 0;
+}
+
+.plan-select-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40rpx;
+  height: 40rpx;
+  box-sizing: border-box;
+  border: 2rpx solid #b8c2ba;
+  border-radius: 50%;
+  background: #fbf8ef;
+  font-size: 24rpx;
+  color: #fbf0d9;
+}
+
+.plan-select-dot-active {
+  border-color: #0b5661;
+  background: #0b5661;
+}
+
+.selection-bar {
+  margin-top: 26rpx;
+  padding: 20rpx;
+  border: 1rpx solid rgba(11, 86, 97, 0.2);
+  border-radius: 20rpx;
+  background: #f0eadb;
+}
+
+.selection-count {
+  display: block;
+  margin-bottom: 14rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #234a4c;
+  white-space: nowrap;
+}
+
+.selection-actions {
+  display: flex;
+  width: 100%;
+}
+
+.selection-cancel,
+.selection-export {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  height: 76rpx;
+  padding: 0;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+}
+
+.selection-cancel {
+  border: 1rpx solid rgba(11, 61, 72, 0.2);
+  background: #fbf8ef;
+  color: #456760;
+}
+
+.selection-export {
+  flex: 1.6;
+  margin-left: 12rpx;
+  background: #073b4c;
+  color: #fbf0d9;
+}
+
+.selection-export-disabled {
+  opacity: 0.45;
+}
+
+.plans-actions {
+  margin-top: 26rpx;
+}
+
+.export-plans-button {
+  width: 100%;
+  height: 80rpx;
+  margin-bottom: 14rpx;
+  border: 1rpx solid rgba(11, 61, 72, 0.24);
+  border-radius: 18rpx;
+  background: #f8f4e9;
+  font-size: 22rpx;
+  color: #285957;
+}
+
+.export-plans-button::after {
+  border: 0;
+}
+
+.export-plans-hover {
+  background: #f1ebdd;
+}
+
+.add-plan-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 92rpx;
+  padding: 0 30rpx;
+  border-radius: 18rpx;
+  background: #0b3d48;
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 26rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  color: #f7ead2;
+  box-shadow: 0 16rpx 34rpx rgba(7, 51, 60, 0.16);
+}
+
+.add-plan-button::after {
+  border: 0;
+}
+
+.add-plan-hover {
+  opacity: 0.9;
+}
+
+.add-plan-arrow {
+  font-family: Georgia, serif;
+  font-size: 32rpx;
+}
+
+.plans-bottom-space {
+  height: calc(48rpx + env(safe-area-inset-bottom));
+}

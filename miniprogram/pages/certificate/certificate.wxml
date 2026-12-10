@@ -1,0 +1,160 @@
+<view class="certificate-page page-fade">
+  <view class="cert-header">
+    <view class="header-top">
+      <view class="header-rule"></view>
+      <view class="header-seal">
+        <text class="seal-top">DIVE</text>
+        <text class="seal-main">证</text>
+      </view>
+    </view>
+    <text class="cert-kicker">MY DIVING CREDENTIAL</text>
+    <text class="cert-title">我的潜水证</text>
+    <text class="cert-sub">多张证书照片，可以保存到云存储或本机。</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="cert-loading">
+    <view class="loading-ring"></view>
+    <text>正在读取证书…</text>
+  </view>
+
+  <view wx:elif="{{loadError && !certificates.length}}" class="cert-error">
+    <view class="error-mark">!</view>
+    <text class="error-title">潜水证暂时无法读取</text>
+    <text class="error-desc">{{loadError}}</text>
+    <view class="retry-button" bindtap="retryLoad">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <view class="cert-storage-mode">
+      <view class="cert-storage-copy">
+        <text class="cert-storage-label">新照片保存到</text>
+        <text class="cert-storage-hint">{{storageMode === 'local' ? '保存在本机文件系统，不上传云端' : '上传到微信云存储'}}</text>
+      </view>
+      <view class="cert-storage-toggle">
+        <view
+          class="cert-storage-option {{storageMode === 'cloud' ? 'cert-storage-active' : ''}}"
+          data-mode="cloud"
+          bindtap="onStorageModeChange"
+        >云存储</view>
+        <view
+          class="cert-storage-option {{storageMode === 'local' ? 'cert-storage-active' : ''}}"
+          data-mode="local"
+          bindtap="onStorageModeChange"
+        >本地</view>
+      </view>
+    </view>
+
+    <view wx:if="{{certificates.length}}" class="cert-content">
+      <view class="cert-toolbar">
+        <view>
+          <text class="cert-count">{{certificates.length}} 张</text>
+          <text class="cert-toolbar-label">已存储的潜水证</text>
+        </view>
+        <view class="toolbar-upload" bindtap="choosePhoto">＋ 继续上传</view>
+      </view>
+
+      <view class="certificate-grid">
+        <view
+          class="certificate-card"
+          wx:for="{{certificates}}"
+          wx:key="_id"
+          wx:for-item="item"
+        >
+          <view class="cert-photo-wrap">
+            <image
+              wx:if="{{item.localPath}}"
+              class="cert-thumb"
+              src="{{item.localPath}}"
+              mode="aspectFill"
+              data-id="{{item._id}}"
+              bindtap="previewPhoto"
+              binderror="onThumbError"
+            />
+            <view wx:elif="{{item.imageError}}" class="thumb-error" data-id="{{item._id}}" catchtap="retryThumbnail">
+              <text class="thumb-error-title">加载失败</text>
+              <text class="thumb-error-desc">点击重试</text>
+            </view>
+            <view wx:else class="thumb-loading">
+              <view class="thumb-loading-dot"></view>
+              <text>读取中</text>
+            </view>
+            <view wx:if="{{item.localPath}}" class="thumb-shade"></view>
+          </view>
+
+          <view class="cert-info">
+            <text class="cert-date">{{item.dateLabel}}</text>
+            <text wx:if="{{item.storageMode === 'local'}}" class="cert-local-badge">本地</text>
+            <text class="cert-size">{{item.sizeLabel || '已存储'}}</text>
+          </view>
+
+          <view class="cert-actions">
+            <view class="cert-action" data-id="{{item._id}}" catchtap="previewPhoto">查看</view>
+            <view class="cert-action" data-id="{{item._id}}" catchtap="downloadPhoto">下载</view>
+            <view
+              class="cert-action cert-action-delete {{removingId === item._id ? 'cert-action-disabled' : ''}}"
+              data-id="{{item._id}}"
+              catchtap="removePhoto"
+            >{{removingId === item._id ? '删除中' : '删除'}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="action-stack">
+        <button class="primary-button" hover-class="button-hover" bindtap="choosePhoto">
+          <text>继续上传照片</text>
+          <text class="button-arrow">→</text>
+        </button>
+        <button
+          wx:if="{{certificates.length > 1}}"
+          class="secondary-button"
+          hover-class="button-hover"
+          disabled="{{downloading}}"
+          bindtap="downloadAll"
+        >{{downloading ? '正在下载…' : '下载全部照片'}}</button>
+      </view>
+    </view>
+
+    <view wx:else class="cert-empty">
+      <view class="empty-frame">
+        <view class="frame-corner frame-tl"></view>
+        <view class="frame-corner frame-tr"></view>
+        <view class="frame-corner frame-bl"></view>
+        <view class="frame-corner frame-br"></view>
+        <view class="empty-content">
+          <view class="camera">
+            <view class="camera-top"></view>
+            <view class="camera-body">
+              <view class="camera-lens"></view>
+            </view>
+          </view>
+          <text class="empty-title">还没有潜水证照片</text>
+          <view class="empty-desc">
+            <text>一次可以选择多张照片，</text>
+            <text>上传后随时查看或下载到相册。</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="action-stack">
+        <button class="primary-button" hover-class="button-hover" bindtap="choosePhoto">
+          <text>上传潜水证照片</text>
+          <text class="button-arrow">→</text>
+        </button>
+      </view>
+    </view>
+
+    <view class="privacy-note">
+      <view class="privacy-dot"></view>
+      <text>照片和记录可以保存在云存储/云数据库，也可以只保存在本机。</text>
+    </view>
+    <view class="cert-bottom-space"></view>
+  </block>
+
+  <view wx:if="{{uploading}}" class="upload-overlay">
+    <view class="upload-panel">
+      <view class="upload-spinner"></view>
+      <text class="upload-title">正在上传潜水证</text>
+      <text class="upload-desc">正在处理 {{uploadProgress}}，请稍候…</text>
+    </view>
+  </view>
+</view>
