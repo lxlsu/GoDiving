@@ -74,7 +74,7 @@
 
 .detail-hero {
   position: relative;
-  padding: 64rpx 48rpx 150rpx;
+  padding: 64rpx 32rpx 150rpx;
   overflow: hidden;
   background: radial-gradient(
     circle at 80% 5%,
@@ -148,7 +148,7 @@
 
 .bottle-orb {
   position: absolute;
-  right: 48rpx;
+  right: 32rpx;
   bottom: 82rpx;
   display: flex;
   flex-direction: column;
@@ -192,7 +192,7 @@
 .detail-body {
   position: relative;
   margin-top: -64rpx;
-  padding: 0 40rpx;
+  padding: 0 32rpx;
 }
 
 .info-card {
@@ -297,12 +297,56 @@
   background: #f7f3e8;
 }
 
+.detail-photos {
+  margin-bottom: 22rpx;
+  padding: 24rpx 28rpx 12rpx;
+  border: 1rpx solid rgba(16, 42, 46, 0.07);
+  border-radius: 26rpx;
+  background: #f7f3e8;
+}
+
+.detail-photo-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+}
+
+.detail-photo-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #254f4d;
+}
+
+.detail-photo-count {
+  font-size: 20rpx;
+  color: #6e837a;
+}
+
+.detail-photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin-right: -12rpx;
+}
+
+.detail-photo {
+  width: 190rpx;
+  height: 190rpx;
+  margin: 0 12rpx 12rpx 0;
+  border-radius: 14rpx;
+  background: #e7e2d6;
+}
+
+.info-value-link {
+  color: #2a5a58;
+}
+
 .notes-label {
   display: block;
   margin-bottom: 14rpx;
   font-size: 24rpx;
   letter-spacing: 3rpx;
-  color: #8a7a59;
+  color: #7a6742;
 }
 
 .notes-text {
@@ -353,7 +397,7 @@
   margin-top: 18rpx;
   font-size: 24rpx;
   letter-spacing: 0.5rpx;
-  color: #74857e;
+  color: #5f726b;
   text-align: center;
 }
 

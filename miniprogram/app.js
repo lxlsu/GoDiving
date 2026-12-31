@@ -21,6 +21,7 @@ App({
     appName: '潜水日志',
     logsDirty: false,
     lastDiveType: '',
-    logIdMap: {}
+    logIdMap: {},
+    latestLogs: {}
   }
 });

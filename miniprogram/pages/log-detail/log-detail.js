@@ -134,6 +134,31 @@ Page({
     this.load();
   },
 
+  previewPhoto: function (event) {
+    var photos =
+      this.data.log && Array.isArray(this.data.log.photos)
+        ? this.data.log.photos
+        : [];
+    if (!photos.length) {
+      return;
+    }
+    var index = Number(event.currentTarget.dataset.index);
+    wx.previewImage({
+      urls: photos,
+      current: photos[index] || photos[0]
+    });
+  },
+
+  openPlan: function () {
+    var log = this.data.log;
+    if (!log || !log.planId) {
+      return;
+    }
+    wx.navigateTo({
+      url: '/pages/plan/plan?id=' + encodeURIComponent(log.planId)
+    });
+  },
+
   goEdit: function () {
     wx.navigateTo({
       url:

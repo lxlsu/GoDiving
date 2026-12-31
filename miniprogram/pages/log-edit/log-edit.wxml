@@ -67,9 +67,37 @@
       <text class="type-lock-value">{{isFreedive ? '自由潜' : '水肺潜水'}}</text>
     </view>
 
+    <button
+      wx:if="{{!isEdit && hasPreviousDive}}"
+      class="copy-last-button"
+      hover-class="copy-last-button-hover"
+      bindtap="copyPreviousDive"
+    >
+      <text class="copy-last-title">复制上一潜</text>
+      <text class="copy-last-desc">{{previousDiveLabel}}</text>
+    </button>
+
+    <view wx:if="{{!isEdit}}" class="quick-record">
+      <view class="quick-record-copy">
+        <text class="quick-record-title">快速记录</text>
+        <text wx:if="{{quickCollapsed}}" class="quick-record-desc">先填地点、日期和{{isFreedive ? '深度、次数' : '瓶数'}}，其余选填</text>
+        <text wx:else class="quick-record-desc">全部字段已展开</text>
+      </view>
+      <view
+        class="quick-record-toggle"
+        hover-class="quick-record-toggle-hover"
+        bindtap="toggleQuickForm"
+      >{{quickCollapsed ? '展开更多' : '收起可选'}}</view>
+    </view>
+
+    <view wx:if="{{planId}}" class="plan-link-note">
+      <text class="plan-link-label">来自行程计划</text>
+      <text class="plan-link-title">{{planTitle || location}}</text>
+    </view>
+
     <view class="form-card">
       <view class="field-row">
-        <view class="field field-inline {{isFreedive ? 'field-full' : 'field-half'}}">
+        <view class="field field-inline {{isFreedive || quickCollapsed ? 'field-full' : 'field-half'}}">
           <view class="field-head">
             <text class="field-label">潜水地点</text>
             <text class="field-badge">必填</text>
@@ -86,7 +114,7 @@
           <text wx:if="{{errors.location}}" class="field-error">{{errors.location}}</text>
         </view>
 
-        <view wx:if="{{!isFreedive}}" class="field field-inline field-half field-water">
+        <view wx:if="{{!isFreedive && !quickCollapsed}}" class="field field-inline field-half field-water">
           <view class="field-head">
             <text class="field-label">水温</text>
             <text class="field-note">选填</text>
@@ -125,7 +153,6 @@
               <text class="picker-label">开始</text>
               <view class="picker-value-row">
                 <text class="picker-value">{{date}}</text>
-                <text class="picker-caret">⌄</text>
               </view>
             </picker>
 
@@ -142,7 +169,6 @@
               <text class="picker-label">结束</text>
               <view class="picker-value-row">
                 <text class="picker-value">{{endDate}}</text>
-                <text class="picker-caret">⌄</text>
               </view>
             </picker>
           </view>
@@ -161,7 +187,6 @@
           <text class="picker-label">日期</text>
           <view class="picker-value-row">
             <text class="picker-value">{{date}}</text>
-            <text class="picker-caret">⌄</text>
           </view>
         </picker>
 
@@ -203,6 +228,7 @@
           <text wx:if="{{errors.bottle}}" class="field-error">{{errors.bottle}}</text>
         </view>
 
+        <block wx:if="{{!quickCollapsed}}">
         <view class="field">
           <view class="field-head">
             <text class="field-label">潜点信息</text>
@@ -243,6 +269,7 @@
           </view>
           <view class="site-add" bindtap="addDiveSite">＋ 添加潜点</view>
         </view>
+        </block>
       </block>
 
       <block wx:else>
@@ -284,6 +311,7 @@
           <text wx:if="{{errors.freediveCount}}" class="field-error">{{errors.freediveCount}}</text>
         </view>
 
+        <block wx:if="{{!quickCollapsed}}">
         <view class="field">
           <view class="field-head">
             <text class="field-label">水下时间</text>
@@ -363,12 +391,13 @@
           >
             <view class="water-type-picker">
               <text class="{{waterType ? 'water-type-value' : 'water-type-placeholder'}}">{{waterType || '请选择'}}</text>
-              <text class="water-type-caret">⌄</text>
             </view>
           </picker>
         </view>
+        </block>
       </block>
 
+      <block wx:if="{{!quickCollapsed}}">
       <view class="field field-last">
         <view class="field-head">
           <text class="field-label">潜水手记</text>
@@ -383,6 +412,37 @@
           placeholder-class="input-placeholder"
           bindinput="onNotesInput"
         ></textarea>
+      </view>
+      </block>
+    </view>
+
+    <view class="form-card photo-card">
+      <view class="field field-last">
+        <view class="field-head">
+          <text class="field-label">照片</text>
+          <text class="field-note">选填 · 第一张作封面 · 最多 9 张</text>
+        </view>
+        <view class="photo-grid">
+          <view class="photo-cell" wx:for="{{photos}}" wx:key="*this">
+            <image
+              class="photo-thumb"
+              src="{{item}}"
+              mode="aspectFill"
+              data-index="{{index}}"
+              bindtap="previewLogPhoto"
+            />
+            <view class="photo-remove" data-index="{{index}}" catchtap="removeLogPhoto">×</view>
+          </view>
+          <view
+            wx:if="{{photos.length < 9}}"
+            class="photo-add"
+            hover-class="photo-add-hover"
+            bindtap="chooseLogPhotos"
+          >
+            <text class="photo-add-plus">＋</text>
+            <text class="photo-add-text">添加照片</text>
+          </view>
+        </view>
       </view>
     </view>
 

@@ -530,6 +530,20 @@ Page({
     this.scheduleAutoSave();
   },
 
+  openProfileMore: function () {
+    var self = this;
+    wx.showActionSheet({
+      itemList: ['识别潜店表格并填写', '导出潜水员信息'],
+      success: function (res) {
+        if (res.tapIndex === 0) {
+          self.goShopForm();
+        } else if (res.tapIndex === 1) {
+          self.exportProfile();
+        }
+      }
+    });
+  },
+
   goShopForm: function () {
     var self = this;
     var navigate = function () {

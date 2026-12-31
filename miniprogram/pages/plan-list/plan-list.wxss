@@ -37,18 +37,18 @@
 .plans-kicker {
   display: block;
   font-size: 24rpx;
-  letter-spacing: 5rpx;
-  color: #987f56;
+  letter-spacing: 4rpx;
+  color: #7a6038;
 }
 
 .plans-title {
   display: block;
   margin-top: 10rpx;
   font-family: "Songti SC", Georgia, serif;
-  font-size: 64rpx;
+  font-size: 58rpx;
   font-weight: 600;
   letter-spacing: 3rpx;
-  color: #123b3e;
+  color: #102a2e;
 }
 
 .plans-sub {
@@ -56,7 +56,7 @@
   margin-top: 14rpx;
   font-size: 26rpx;
   line-height: 1.7;
-  color: #6d817a;
+  color: #4f645c;
 }
 
 .loading-block {
@@ -263,7 +263,7 @@
 .plan-next-countdown-label {
   font-size: 22rpx;
   letter-spacing: 1rpx;
-  color: #6d817a;
+  color: #566b63;
 }
 
 .plan-next-countdown-value {
@@ -376,7 +376,7 @@
   margin-top: 4rpx;
   overflow: hidden;
   font-size: 22rpx;
-  color: #5f7a71;
+  color: #4f645c;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -416,7 +416,7 @@
   border-radius: 999rpx;
   background: #ece7da;
   font-size: 22rpx;
-  color: #8a7a59;
+  color: #7a6742;
   white-space: nowrap;
 }
 
@@ -447,12 +447,6 @@
 
 .plan-detail-toggle-hover {
   opacity: 0.68;
-}
-
-.plan-detail-caret {
-  margin-left: 8rpx;
-  font-size: 24rpx;
-  line-height: 1;
 }
 
 .plan-cost-chip {
@@ -706,7 +700,7 @@
   font-family: Georgia, "Times New Roman", serif;
   font-size: 24rpx;
   font-weight: 600;
-  color: #8a7a59;
+  color: #7a6742;
   white-space: nowrap;
 }
 

@@ -95,6 +95,7 @@
         wx:for="{{tabs}}"
         wx:key="key"
         class="type-tab {{activeType === item.key ? 'type-tab-active' : ''}}"
+        hover-class="type-tab-hover"
         data-type="{{item.key}}"
         bindtap="switchType"
       >
@@ -138,14 +139,22 @@
       <view class="sort-options section-sort">
         <view
           class="sort-option {{(activeType === 'scuba' ? scubaSort : freediveSort) === 'time' ? 'sort-option-active' : ''}}"
+          hover-class="sort-option-hover"
           data-sort="time"
           bindtap="switchSort"
         >按时间</view>
         <view
           class="sort-option {{(activeType === 'scuba' ? scubaSort : freediveSort) === 'location' ? 'sort-option-active' : ''}}"
+          hover-class="sort-option-hover"
           data-sort="location"
           bindtap="switchSort"
         >按地点</view>
+        <view
+          wx:if="{{hasPhotos}}"
+          class="sort-option {{photoFirst ? 'sort-option-active' : ''}}"
+          hover-class="sort-option-hover"
+          bindtap="togglePhotoFirst"
+        >图片优先</view>
       </view>
     </view>
 
@@ -216,7 +225,7 @@
         </view>
 
         <view
-          class="log-card {{log.diveType === 'freedive' ? 'log-card-free' : ''}}"
+          class="log-card {{log.diveType === 'freedive' ? 'log-card-free' : ''}} {{photoFirst && log.coverPhoto ? 'log-card-photo-first' : ''}}"
           wx:for="{{section.items}}"
           wx:key="id"
           wx:for-item="log"
@@ -224,6 +233,10 @@
           data-id="{{log.id}}"
           bindtap="goDetail"
         >
+          <view wx:if="{{photoFirst && log.coverPhoto}}" class="log-cover-wrap">
+            <image class="log-cover" src="{{log.coverPhoto}}" mode="aspectFill" />
+            <view wx:if="{{log.photoCount > 1}}" class="log-cover-count">{{log.photoCount}} 张</view>
+          </view>
           <view class="date-tile {{log.diveType === 'freedive' ? 'date-tile-free' : ''}}">
             <text class="date-day">{{log.day}}</text>
             <text class="date-week">{{log.weekday}}</text>
@@ -270,6 +283,12 @@
               </block>
             </view>
           </view>
+          <image
+            wx:if="{{log.coverPhoto && !photoFirst}}"
+            class="log-thumb"
+            src="{{log.coverPhoto}}"
+            mode="aspectFill"
+          />
           <text class="log-chevron">›</text>
         </view>
       </block>

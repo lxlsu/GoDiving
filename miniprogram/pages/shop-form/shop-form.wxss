@@ -18,18 +18,18 @@
 .shop-kicker {
   display: block;
   font-size: 24rpx;
-  letter-spacing: 5rpx;
-  color: #987f56;
+  letter-spacing: 4rpx;
+  color: #7a6038;
 }
 
 .shop-title {
   display: block;
   margin-top: 10rpx;
   font-family: "Songti SC", Georgia, serif;
-  font-size: 64rpx;
+  font-size: 58rpx;
   font-weight: 600;
   letter-spacing: 3rpx;
-  color: #123b3e;
+  color: #102a2e;
 }
 
 .shop-sub {
@@ -37,7 +37,7 @@
   margin-top: 14rpx;
   font-size: 26rpx;
   line-height: 1.7;
-  color: #6d817a;
+  color: #4f645c;
 }
 
 .loading-block {
@@ -128,7 +128,7 @@
   margin-left: 14rpx;
   font-size: 22rpx;
   letter-spacing: 2rpx;
-  color: #8a7a59;
+  color: #7a6742;
 }
 
 .form-textarea {
@@ -224,7 +224,7 @@
   display: block;
   font-size: 22rpx;
   letter-spacing: 2rpx;
-  color: #8a7a59;
+  color: #7a6742;
 }
 
 .result-title {

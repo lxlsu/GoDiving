@@ -1,6 +1,6 @@
 .certificate-page {
   min-height: 100vh;
-  padding: 34rpx 40rpx 0;
+  padding: 34rpx 32rpx 0;
   background: #f3f1e9;
 }
 
@@ -51,9 +51,9 @@
 
 .cert-kicker {
   display: block;
-  font-size: 22rpx;
+  font-size: 24rpx;
   letter-spacing: 4rpx;
-  color: #566b63;
+  color: #7a6038;
 }
 
 .cert-title {
@@ -174,7 +174,7 @@
   display: block;
   margin-top: 2rpx;
   font-size: 20rpx;
-  color: #5f7a71;
+  color: #4f645c;
 }
 
 .cert-storage-toggle {
@@ -354,7 +354,7 @@
 
 .cert-size {
   font-size: 22rpx;
-  color: #74857e;
+  color: #5f726b;
 }
 
 .cert-actions {

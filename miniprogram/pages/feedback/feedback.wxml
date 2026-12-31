@@ -88,5 +88,50 @@
 
   <view wx:if="{{uploadStatus}}" class="upload-status">{{uploadStatus}}</view>
 
+  <view
+    wx:if="{{history.length || (historyLoaded && historyError)}}"
+    id="feedback-history"
+    class="history-section"
+  >
+    <view class="history-head">
+      <text class="history-title">我的反馈</text>
+      <text class="history-count">{{history.length}} 条</text>
+    </view>
+
+    <view wx:if="{{historyLoading && !history.length}}" class="history-empty">正在读取…</view>
+    <view wx:elif="{{historyError}}" class="history-empty">{{historyError}}</view>
+    <view wx:else class="history-list">
+      <view class="history-card" wx:for="{{history}}" wx:key="id">
+        <view class="history-meta">
+          <text class="history-time">{{item.createdLabel}}</text>
+          <text class="history-status {{item.hasReply ? 'history-status-replied' : ''}}">{{item.hasReply ? '已回复' : '已提交'}}</text>
+        </view>
+        <text wx:if="{{item.content}}" class="history-content">{{item.content}}</text>
+        <view wx:if="{{item.images.length}}" class="history-images">
+          <image
+            wx:for="{{item.images}}"
+            wx:for-item="photo"
+            wx:for-index="photoIndex"
+            wx:key="*this"
+            class="history-image"
+            src="{{photo}}"
+            mode="aspectFill"
+            data-history="{{index}}"
+            data-image="{{photoIndex}}"
+            bindtap="previewHistoryImage"
+          />
+        </view>
+        <text wx:if="{{item.contact}}" class="history-contact">联系方式：{{item.contact}}</text>
+        <view wx:if="{{item.hasReply}}" class="history-reply">
+          <view class="history-reply-head">
+            <text class="history-reply-label">回复</text>
+            <text wx:if="{{item.repliedLabel}}" class="history-reply-time">{{item.repliedLabel}}</text>
+          </view>
+          <text class="history-reply-content">{{item.reply}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
   <view class="feedback-bottom-space"></view>
 </view>

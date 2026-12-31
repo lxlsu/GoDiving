@@ -18,18 +18,18 @@
 .feedback-kicker {
   display: block;
   font-size: 24rpx;
-  letter-spacing: 5rpx;
-  color: #987f56;
+  letter-spacing: 4rpx;
+  color: #7a6038;
 }
 
 .feedback-title {
   display: block;
   margin-top: 10rpx;
   font-family: "Songti SC", Georgia, serif;
-  font-size: 60rpx;
+  font-size: 58rpx;
   font-weight: 600;
   letter-spacing: 3rpx;
-  color: #123b3e;
+  color: #102a2e;
 }
 
 .feedback-sub {
@@ -37,7 +37,7 @@
   margin-top: 14rpx;
   font-size: 26rpx;
   line-height: 1.7;
-  color: #6d817a;
+  color: #4f645c;
 }
 
 .form-card {
@@ -93,7 +93,7 @@
 }
 
 .input-placeholder {
-  color: #7d8d86;
+  color: #6e8178;
   font-size: 26rpx;
 }
 
@@ -228,7 +228,151 @@
   margin-top: 18rpx;
   text-align: center;
   font-size: 24rpx;
-  color: #8a7a59;
+  color: #7a6742;
+}
+
+.history-section {
+  margin-top: 26rpx;
+  padding: 26rpx 28rpx;
+  border: 1rpx solid rgba(16, 42, 46, 0.07);
+  border-radius: 28rpx;
+  background: #fcfaf4;
+  box-shadow: 0 18rpx 50rpx rgba(10, 47, 53, 0.04);
+}
+
+.history-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.history-title {
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #274c4e;
+}
+
+.history-count {
+  font-size: 22rpx;
+  color: #5f726b;
+}
+
+.history-list {
+  margin-top: 8rpx;
+}
+
+.history-card {
+  padding: 22rpx 0;
+  border-top: 1rpx solid rgba(16, 42, 46, 0.07);
+}
+
+.history-card:first-child {
+  border-top: 0;
+}
+
+.history-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.history-time {
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 24rpx;
+  color: #5f726b;
+}
+
+.history-status {
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: #eef4f0;
+  font-size: 20rpx;
+  color: #2a5a58;
+}
+
+.history-status-replied {
+  background: #0b3d48;
+  color: #fbf0d9;
+}
+
+.history-content {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 28rpx;
+  line-height: 1.7;
+  color: #173d40;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.history-images {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 14rpx;
+  margin-right: -12rpx;
+}
+
+.history-image {
+  width: 180rpx;
+  height: 180rpx;
+  margin: 0 12rpx 12rpx 0;
+  border-radius: 14rpx;
+  background: #e7e2d6;
+}
+
+.history-contact {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #5f726b;
+  word-break: break-all;
+}
+
+.history-reply {
+  margin-top: 18rpx;
+  padding: 18rpx 20rpx;
+  border-left: 4rpx solid #b89b67;
+  border-radius: 0 14rpx 14rpx 0;
+  background: #f3eee0;
+}
+
+.history-reply-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.history-reply-label {
+  font-size: 22rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: #7a6038;
+}
+
+.history-reply-time {
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 20rpx;
+  color: #5f726b;
+}
+
+.history-reply-content {
+  display: block;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: #173d40;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.history-empty {
+  padding: 24rpx 0 6rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  text-align: center;
+  color: #5f726b;
 }
 
 .feedback-bottom-space {

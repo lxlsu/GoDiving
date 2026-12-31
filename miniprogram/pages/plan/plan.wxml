@@ -1,10 +1,22 @@
 <view class="plan-page page-fade">
   <view class="plan-hero">
     <view class="hero-line"></view>
-    <text class="plan-kicker">NEXT DIVE</text>
+    <view class="hero-top-row">
+      <text class="plan-kicker">NEXT DIVE</text>
+      <view
+        wx:if="{{planId && !loading && !loadError}}"
+        class="hero-more"
+        hover-class="hero-more-hover"
+        bindtap="openPlanMore"
+      >
+        <text>更多操作</text>
+      </view>
+    </view>
     <text class="plan-title">下一次潜水</text>
     <text class="plan-sub">把目的地、每日安排、航班和费用先记下来。</text>
-    <text wx:if="{{planId && countdownLabel}}" class="plan-countdown">{{countdownLabel}}</text>
+    <view wx:if="{{planId && countdownLabel}}" class="plan-countdown-row">
+      <text class="plan-countdown">{{countdownLabel}}</text>
+    </view>
   </view>
 
   <view wx:if="{{!loading && autoSaveStatus}}" class="autosave-status autosave-{{autoSaveStatus}}">
@@ -167,7 +179,6 @@
                 bindtap="openAirlinePicker"
               >
                 <text class="flight-carrier-name {{item.airline ? '' : 'flight-empty'}}">{{item.airline || '航空公司'}}</text>
-                <text class="flight-caret">⌄</text>
               </view>
               <view
                 class="flight-number"
@@ -276,6 +287,42 @@
         </view>
       </view>
       <view class="add-row" bindtap="addBooking">＋ 添加一条</view>
+
+      <view class="prep-divider">
+        <text class="prep-title">行前装备清单</text>
+        <text class="prep-en">GEAR CHECKLIST</text>
+      </view>
+      <view class="gear-head">
+        <text class="gear-hint">{{gearChecklist.length ? '根据潜水档案生成，可勾选、补充或删除。' : '可手动添加，或按档案生成。'}}</text>
+        <view class="gear-refresh" hover-class="gear-refresh-hover" bindtap="refreshGearFromProfile">按档案更新</view>
+      </view>
+      <view class="gear-list">
+        <view class="gear-row" wx:for="{{gearChecklist}}" wx:key="name">
+          <view
+            class="check-box {{item.checked ? 'check-box-done' : ''}}"
+            data-index="{{index}}"
+            catchtap="toggleGearItem"
+          >{{item.checked ? '✓' : ''}}</view>
+          <text class="gear-name {{item.checked ? 'gear-name-done' : ''}}">{{item.name}}</text>
+          <view class="gear-remove" data-index="{{index}}" catchtap="removeGearItem">×</view>
+        </view>
+      </view>
+      <view wx:if="{{gearAdding}}" class="gear-add-row">
+        <input
+          class="gear-add-input"
+          value="{{gearNewName}}"
+          maxlength="30"
+          focus="{{gearAdding}}"
+          placeholder="输入物品名称"
+          placeholder-class="input-placeholder"
+          confirm-type="done"
+          bindinput="onGearNewNameInput"
+          bindconfirm="confirmGearItem"
+        />
+        <view class="gear-add-cancel" hover-class="gear-add-hover" bindtap="cancelGearItem">取消</view>
+        <view class="gear-add-confirm" hover-class="gear-add-hover" bindtap="confirmGearItem">添加</view>
+      </view>
+      <view wx:else class="add-row" bindtap="startGearItem">＋ 添加物品</view>
     </view>
 
     <view class="form-card cost-card">
@@ -340,20 +387,6 @@
       >
         <text>{{manualSaving ? '正在保存…' : '保存潜水计划'}}</text>
       </button>
-      <button
-        wx:if="{{planId}}"
-        class="export-button"
-        hover-class="export-button-hover"
-        disabled="{{exporting}}"
-        bindtap="openExportFormat"
-      >{{exporting ? '正在导出…' : '导出行程（图片 / PDF）'}}</button>
-      <button
-        wx:if="{{planId}}"
-        class="delete-button"
-        hover-class="delete-button-hover"
-        disabled="{{deleting}}"
-        bindtap="removePlan"
-      >{{deleting ? '正在删除…' : '删除这份计划'}}</button>
     </view>
 
     <view class="privacy-note">

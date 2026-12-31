@@ -67,6 +67,81 @@ function defaultBottlesForRange(start, end) {
   return Math.min(99, daysInRange(start, end) * 3);
 }
 
+var DRAFT_STORAGE_KEY = 'log_edit_drafts_v1';
+var MAX_DRAFTS = 12;
+
+function readDrafts() {
+  try {
+    var value = wx.getStorageSync(DRAFT_STORAGE_KEY);
+    return value && typeof value === 'object' && !Array.isArray(value)
+      ? value
+      : {};
+  } catch (error) {
+    return {};
+  }
+}
+
+function writeDrafts(drafts) {
+  try {
+    wx.setStorageSync(DRAFT_STORAGE_KEY, drafts);
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function blankErrors() {
+  return {
+    location: '',
+    date: '',
+    endDate: '',
+    time: '',
+    bottle: '',
+    waterTemp: '',
+    maxDepth: '',
+    freediveCount: '',
+    duration: '',
+    underwater: ''
+  };
+}
+
+function isCloudFileId(value) {
+  return typeof value === 'string' && value.indexOf('cloud://') === 0;
+}
+
+function isLocalSavedPath(value) {
+  return (
+    typeof value === 'string' &&
+    (value.indexOf('wxfile://store') === 0 ||
+      value.indexOf('wxfile://usr') === 0 ||
+      value.indexOf('http://usr') === 0)
+  );
+}
+
+function photoExtension(path) {
+  var match = /\.([a-zA-Z0-9]+)(?:\?|$)/.exec(String(path || ''));
+  return match ? match[1].toLowerCase() : 'jpg';
+}
+
+function compressPhoto(path) {
+  return new Promise(function (resolve) {
+    if (!wx.compressImage) {
+      resolve(path);
+      return;
+    }
+    wx.compressImage({
+      src: path,
+      quality: 80,
+      success: function (res) {
+        resolve((res && res.tempFilePath) || path);
+      },
+      fail: function () {
+        resolve(path);
+      }
+    });
+  });
+}
+
 Page({
   data: {
     ready: true,
@@ -97,6 +172,12 @@ Page({
     notesLength: 0,
     storageMode: 'cloud',
     originalStorageMode: '',
+    hasPreviousDive: false,
+    previousDiveLabel: '',
+    planId: '',
+    planTitle: '',
+    photos: [],
+    quickCollapsed: true,
     saving: false,
     errors: {
       location: '',
@@ -123,9 +204,36 @@ Page({
       : '';
     var initialType =
       options && options.type === 'freedive' ? 'freedive' : 'scuba';
+    var prefillLocation =
+      options && options.location
+        ? decodeURIComponent(String(options.location))
+        : '';
+    var prefillPlanId =
+      options && options.planId
+        ? decodeURIComponent(String(options.planId))
+        : '';
+    var prefillPlanTitle =
+      options && options.planTitle
+        ? decodeURIComponent(String(options.planTitle))
+        : '';
+    var prefillDate =
+      options && options.date
+        ? decodeURIComponent(String(options.date))
+        : '';
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(prefillDate) ||
+      prefillDate > now.date
+    ) {
+      prefillDate = now.date;
+    }
 
     this._id = id;
     this._sourceLocalId = '';
+    this._draftKey = '';
+    this._draftChecked = false;
+    this._previousDive = null;
+    this._storedPhotoSources = [];
+    this._storedPhotoMode = '';
     var mode = id
       ? id.indexOf('local_') === 0
         ? 'local'
@@ -136,13 +244,17 @@ Page({
       storageMode: mode,
       originalStorageMode: id ? mode : '',
       today: now.date,
-      date: now.date,
-      endDate: now.date,
+      date: prefillDate,
+      endDate: prefillDate,
       bottleCount: 3,
       diveSites: [emptyDiveSite()],
       startTime: '',
       diveType: initialType,
       isFreedive: initialType === 'freedive',
+      location: prefillLocation,
+      planId: prefillPlanId,
+      planTitle: prefillPlanTitle,
+      quickCollapsed: !id,
       isEdit: !!id,
       typeLocked: !!id,
       ready: !id
@@ -154,6 +266,9 @@ Page({
 
     if (id) {
       this.loadRecord(id);
+    } else {
+      this.loadPreviousDive();
+      this.checkDraft();
     }
   },
 
@@ -168,6 +283,511 @@ Page({
     }
     this.setData({ storageMode: mode });
     storageMode.set('logs', mode);
+  },
+
+  loadPreviousDive: function () {
+    if (this.data.isEdit) {
+      return;
+    }
+    var app = getApp();
+    var globalData = (app && app.globalData) || {};
+    var latestLogs = globalData.latestLogs || {};
+    var latest = latestLogs[this.data.diveType];
+    if (!latest) {
+      this._previousDive = null;
+      this.setData({
+        hasPreviousDive: false,
+        previousDiveLabel: ''
+      });
+      return;
+    }
+    var previous = format.decorateLog(latest);
+    this._previousDive = previous;
+    var label = [previous.dateLabel, previous.displayLocation]
+      .filter(Boolean)
+      .join(' · ');
+    this.setData({
+      hasPreviousDive: true,
+      previousDiveLabel: label || '上一次潜水'
+    });
+  },
+
+  copyPreviousDive: function () {
+    var previous = this._previousDive;
+    if (!previous || this.data.isEdit) {
+      return;
+    }
+    var isFreedive = this.data.isFreedive;
+    var previousSites = Array.isArray(previous.diveSites)
+      ? previous.diveSites
+      : [];
+    var sites = previousSites.length
+      ? previousSites.map(function (site) {
+          var item = emptyDiveSite();
+          item.name = site.name || '';
+          item.time = site.time || '';
+          return item;
+        })
+      : [emptyDiveSite()];
+    var longestSeconds = Number(previous.longestDiveTime) || 0;
+    var underwaterSeconds = Number(previous.underwaterTime) || 0;
+    var waterType = isFreedive ? previous.waterType || '' : '';
+    var waterTemp = Number(previous.waterTemp) || 0;
+    var maxDepth = Number(previous.maxDepth) || 0;
+    var notes = previous.notes || '';
+    var today = format.getNowParts().date;
+
+    this._bottleManual = true;
+    this.setData({
+      location: previous.location || '',
+      date: today,
+      endDate: today,
+      startTime: previous.startTime || '',
+      diveSites: sites,
+      bottleCount: isFreedive
+        ? this.data.bottleCount
+        : Number(previous.bottleCount) || 3,
+      waterTemp: !isFreedive && waterTemp > 0 ? String(waterTemp) : '',
+      maxDepth: isFreedive && maxDepth > 0 ? String(maxDepth) : '',
+      freediveCount: isFreedive ? previous.diveCount || 1 : 1,
+      longestMinutes:
+        isFreedive && longestSeconds
+          ? String(Math.floor(longestSeconds / 60))
+          : '',
+      longestSeconds:
+        isFreedive && longestSeconds
+          ? String(longestSeconds % 60)
+          : '',
+      underwaterMinutes:
+        isFreedive && underwaterSeconds
+          ? String(Math.floor(underwaterSeconds / 60))
+          : '',
+      underwaterSeconds:
+        isFreedive && underwaterSeconds
+          ? String(underwaterSeconds % 60)
+          : '',
+      waterType: waterType,
+      waterTypeIndex: Math.max(
+        0,
+        this.data.waterTypeOptions.indexOf(waterType)
+      ),
+      notes: notes,
+      notesLength: notes.length,
+      errors: blankErrors()
+    });
+    this.removeDraft(this.getDraftKey());
+    wx.showToast({ title: '已复制上一潜', icon: 'none' });
+  },
+
+  toggleQuickForm: function () {
+    if (this.data.isEdit) {
+      return;
+    }
+    this.setData({ quickCollapsed: !this.data.quickCollapsed });
+  },
+
+  pickPhotoPaths: function (count) {
+    return new Promise(function (resolve, reject) {
+      if (wx.chooseMedia) {
+        wx.chooseMedia({
+          count: count,
+          mediaType: ['image'],
+          sourceType: ['album', 'camera'],
+          sizeType: ['compressed'],
+          success: function (res) {
+            resolve(
+              (res.tempFiles || []).map(function (file) {
+                return file.tempFilePath;
+              })
+            );
+          },
+          fail: reject
+        });
+        return;
+      }
+      wx.chooseImage({
+        count: count,
+        sizeType: ['compressed'],
+        sourceType: ['album', 'camera'],
+        success: function (res) {
+          resolve(res.tempFilePaths || []);
+        },
+        fail: reject
+      });
+    });
+  },
+
+  chooseLogPhotos: function () {
+    var self = this;
+    var remain = 9 - (this.data.photos || []).length;
+    if (remain <= 0) {
+      wx.showToast({ title: '每潜最多 9 张照片', icon: 'none' });
+      return;
+    }
+    this.pickPhotoPaths(remain)
+      .then(function (paths) {
+        var compressed = [];
+        var chain = Promise.resolve();
+        (paths || []).forEach(function (path) {
+          chain = chain.then(function () {
+            return compressPhoto(path).then(function (result) {
+              compressed.push(result);
+            });
+          });
+        });
+        return chain.then(function () {
+          return compressed;
+        });
+      })
+      .then(function (paths) {
+        if (!paths.length) {
+          return;
+        }
+        self.setData({
+          photos: (self.data.photos || []).concat(paths).slice(0, 9)
+        });
+      })
+      .catch(function (error) {
+        var message = (error && error.errMsg) || '打开相册失败';
+        if (message.indexOf('cancel') > -1) {
+          return;
+        }
+        if (
+          message.indexOf('privacy') > -1 ||
+          message.indexOf('auth deny') > -1 ||
+          message.indexOf('authorize') > -1
+        ) {
+          message = '请允许访问相册或相机后重试。';
+        }
+        wx.showModal({
+          title: '无法选择照片',
+          content: message,
+          showCancel: false,
+          confirmColor: '#0B3D48'
+        });
+      });
+  },
+
+  removeLogPhoto: function (event) {
+    var index = Number(event.currentTarget.dataset.index);
+    var photos = (this.data.photos || []).filter(function (photo, photoIndex) {
+      return photoIndex !== index;
+    });
+    this.setData({ photos: photos });
+  },
+
+  previewLogPhoto: function (event) {
+    var index = Number(event.currentTarget.dataset.index);
+    var photos = this.data.photos || [];
+    if (!photos.length) {
+      return;
+    }
+    wx.previewImage({
+      urls: photos,
+      current: photos[index] || photos[0]
+    });
+  },
+
+  saveLocalPhoto: function (path) {
+    return new Promise(function (resolve, reject) {
+      if (!wx.getFileSystemManager) {
+        reject({ errMsg: '当前环境无法保存本机照片' });
+        return;
+      }
+      wx.getFileSystemManager().saveFile({
+        tempFilePath: path,
+        success: function (res) {
+          resolve(res.savedFilePath);
+        },
+        fail: reject
+      });
+    });
+  },
+
+  downloadCloudPhoto: function (fileID) {
+    return new Promise(function (resolve, reject) {
+      wx.cloud.downloadFile({
+        fileID: fileID,
+        success: function (res) {
+          resolve(res.tempFilePath);
+        },
+        fail: reject
+      });
+    });
+  },
+
+  uploadCloudPhoto: function (path) {
+    return new Promise(function (resolve, reject) {
+      var cloudPath =
+        'log-photos/' +
+        Date.now() +
+        '-' +
+        Math.random().toString(36).slice(2, 10) +
+        '.' +
+        photoExtension(path);
+      wx.cloud.uploadFile({
+        cloudPath: cloudPath,
+        filePath: path,
+        success: function (res) {
+          if (!res || !res.fileID) {
+            reject({ errMsg: '云端未返回照片地址' });
+            return;
+          }
+          resolve(res.fileID);
+        },
+        fail: reject
+      });
+    });
+  },
+
+  preparePhotos: function (targetMode, currentId) {
+    var self = this;
+    var photos = (this.data.photos || []).slice(0, 9);
+    if (!photos.length) {
+      return Promise.resolve([]);
+    }
+    var stored = {};
+    (this._storedPhotoSources || []).forEach(function (source) {
+      stored[source] = true;
+    });
+    var storedMode =
+      this._storedPhotoMode ||
+      (currentId
+        ? currentId.indexOf('local_') === 0
+          ? 'local'
+          : 'cloud'
+        : '');
+    var result = [];
+    var chain = Promise.resolve();
+
+    photos.forEach(function (photo) {
+      chain = chain.then(function () {
+        var isStored = Boolean(stored[photo]);
+        if (isStored && storedMode === targetMode) {
+          result.push(photo);
+          return null;
+        }
+        if (targetMode === 'local') {
+          if (isStored && storedMode === 'local') {
+            result.push(photo);
+            return null;
+          }
+          if (isLocalSavedPath(photo)) {
+            result.push(photo);
+            return null;
+          }
+          var source = isCloudFileId(photo)
+            ? self.downloadCloudPhoto(photo)
+            : Promise.resolve(photo);
+          return source
+            .then(function (path) {
+              return self.saveLocalPhoto(path);
+            })
+            .then(function (savedPath) {
+              result.push(savedPath);
+            });
+        }
+        if (isStored && storedMode === 'cloud') {
+          result.push(photo);
+          return null;
+        }
+        if (isCloudFileId(photo)) {
+          result.push(photo);
+          return null;
+        }
+        return self.uploadCloudPhoto(photo).then(function (fileID) {
+          result.push(fileID);
+        });
+      });
+    });
+
+    return chain.then(function () {
+      return result;
+    });
+  },
+
+  getDraftKey: function () {
+    if (this.data.isEdit && this._id) {
+      return 'record:' + this._id;
+    }
+    return 'new:' + this.data.diveType;
+  },
+
+  collectDraft: function () {
+    return {
+      savedAt: Date.now(),
+      diveType: this.data.diveType,
+      location: this.data.location,
+      date: this.data.date,
+      endDate: this.data.endDate,
+      startTime: this.data.startTime,
+      bottleCount: this.data.bottleCount,
+      diveSites: (this.data.diveSites || []).map(function (site) {
+        return { name: site.name || '', time: site.time || '' };
+      }),
+      waterTemp: this.data.waterTemp,
+      maxDepth: this.data.maxDepth,
+      freediveCount: this.data.freediveCount,
+      longestMinutes: this.data.longestMinutes,
+      longestSeconds: this.data.longestSeconds,
+      underwaterMinutes: this.data.underwaterMinutes,
+      underwaterSeconds: this.data.underwaterSeconds,
+      waterType: this.data.waterType,
+      notes: this.data.notes,
+      storageMode: this.data.storageMode,
+      bottleManual: Boolean(this._bottleManual),
+      planId: this.data.planId || '',
+      planTitle: this.data.planTitle || '',
+      photos: (this.data.photos || []).slice(0, 9),
+      photoStored: (this._storedPhotoSources || []).slice(),
+      photoStoredMode: this._storedPhotoMode || ''
+    };
+  },
+
+  saveDraft: function () {
+    var key = this.getDraftKey();
+    var drafts = readDrafts();
+    drafts[key] = this.collectDraft();
+    var keys = Object.keys(drafts).sort(function (a, b) {
+      return (drafts[b].savedAt || 0) - (drafts[a].savedAt || 0);
+    });
+    keys.slice(MAX_DRAFTS).forEach(function (oldKey) {
+      delete drafts[oldKey];
+    });
+    var saved = writeDrafts(drafts);
+    if (saved) {
+      this._draftKey = key;
+    }
+    return saved;
+  },
+
+  removeDraft: function (key) {
+    if (!key) {
+      return;
+    }
+    var drafts = readDrafts();
+    if (Object.prototype.hasOwnProperty.call(drafts, key)) {
+      delete drafts[key];
+      writeDrafts(drafts);
+    }
+    if (this._draftKey === key) {
+      this._draftKey = '';
+    }
+  },
+
+  clearCurrentDraft: function () {
+    if (!this._draftKey) {
+      return;
+    }
+    if (
+      this._draftKey.indexOf('new:') === 0 &&
+      this._draftKey !== 'new:' + this.data.diveType
+    ) {
+      return;
+    }
+    this.removeDraft(this._draftKey);
+  },
+
+  showSaveFailure: function (content) {
+    var draftSaved = this.saveDraft();
+    wx.showModal({
+      title: '保存失败',
+      content:
+        content +
+        (draftSaved
+          ? '\n\n当前内容已自动暂存为本机草稿，下次打开记录页可以恢复。'
+          : ''),
+      showCancel: false,
+      confirmColor: '#0B3D48'
+    });
+  },
+
+  checkDraft: function () {
+    if (this._draftChecked) {
+      return;
+    }
+    this._draftChecked = true;
+    var key = this.getDraftKey();
+    var drafts = readDrafts();
+    var draft = drafts[key];
+    if (!draft) {
+      return;
+    }
+    var self = this;
+    this._draftKey = key;
+    wx.showModal({
+      title: '恢复上次草稿？',
+      content: '上次保存失败时，已在本机保留填写内容。',
+      confirmText: '恢复',
+      cancelText: '放弃',
+      confirmColor: '#0B3D48',
+      success: function (res) {
+        if (res.confirm) {
+          self.applyDraft(draft);
+        } else {
+          self.removeDraft(key);
+        }
+      }
+    });
+  },
+
+  applyDraft: function (draft) {
+    var diveType = draft.diveType || this.data.diveType;
+    var isFreedive = diveType === 'freedive';
+    var siteSource = Array.isArray(draft.diveSites) ? draft.diveSites : [];
+    var sites = siteSource.length
+      ? siteSource.map(function (site) {
+          var item = emptyDiveSite();
+          item.name = site.name || '';
+          item.time = site.time || '';
+          return item;
+        })
+      : [emptyDiveSite()];
+    var notes = draft.notes || '';
+    var waterType = isFreedive ? draft.waterType || '' : '';
+    var waterTypeIndex = Math.max(
+      0,
+      this.data.waterTypeOptions.indexOf(waterType)
+    );
+    this._bottleManual = Boolean(draft.bottleManual);
+    this._storedPhotoSources = Array.isArray(draft.photoStored)
+      ? draft.photoStored.slice()
+      : [];
+    this._storedPhotoMode = draft.photoStoredMode || '';
+    this.setData({
+      ready: true,
+      diveType: diveType,
+      isFreedive: isFreedive,
+      location: draft.location || '',
+      date: draft.date || this.data.date,
+      endDate: draft.endDate || draft.date || this.data.endDate,
+      startTime: draft.startTime || '',
+      bottleCount:
+        draft.bottleCount !== undefined && draft.bottleCount !== null
+          ? Number(draft.bottleCount)
+          : this.data.bottleCount,
+      diveSites: sites,
+      waterTemp: draft.waterTemp || '',
+      maxDepth: draft.maxDepth || '',
+      freediveCount: draft.freediveCount || 1,
+      longestMinutes: draft.longestMinutes || '',
+      longestSeconds: draft.longestSeconds || '',
+      underwaterMinutes: draft.underwaterMinutes || '',
+      underwaterSeconds: draft.underwaterSeconds || '',
+      waterType: waterType,
+      waterTypeIndex: waterTypeIndex,
+      notes: notes,
+      notesLength: notes.length,
+      storageMode: draft.storageMode || this.data.storageMode,
+      planId: draft.planId || this.data.planId || '',
+      planTitle: draft.planTitle || this.data.planTitle || '',
+      photos: Array.isArray(draft.photos)
+        ? draft.photos.slice(0, 9)
+        : this.data.photos,
+      quickCollapsed: false,
+      errors: blankErrors()
+    });
+    wx.showToast({ title: '已恢复草稿', icon: 'none' });
   },
 
   loadRecord: function (id) {
@@ -226,6 +846,9 @@ Page({
           })
         : [emptyDiveSite()];
     this._bottleManual = true;
+    this._storedPhotoSources = item.photos.slice();
+    this._storedPhotoMode =
+      this._id && this._id.indexOf('local_') === 0 ? 'local' : 'cloud';
 
     this.setData({
       ready: true,
@@ -273,8 +896,13 @@ Page({
           )
         : 0,
       notes: notes,
-      notesLength: notes.length
+      notesLength: notes.length,
+      planId: item.planId || '',
+      planTitle: item.planTitle || '',
+      photos: item.photos.slice(),
+      quickCollapsed: false
     });
+    this.checkDraft();
   },
 
   onTypeSelect: function (event) {
@@ -288,18 +916,9 @@ Page({
     this.setData({
       diveType: type,
       isFreedive: type === 'freedive',
-      errors: {
-        location: '',
-        date: '',
-        endDate: '',
-        bottle: '',
-        waterTemp: '',
-        maxDepth: '',
-        freediveCount: '',
-        duration: '',
-        underwater: ''
-      }
+      errors: blankErrors()
     });
+    this.loadPreviousDive();
   },
 
   onLocationInput: function (event) {
@@ -676,6 +1295,9 @@ Page({
 
     var firstError = this.validate();
     if (firstError) {
+      if (this.data.quickCollapsed) {
+        this.setData({ quickCollapsed: false });
+      }
       wx.showToast({ title: firstError, icon: 'none' });
       return;
     }
@@ -721,6 +1343,9 @@ Page({
 
     var firstError = this.validate();
     if (firstError) {
+      if (this.data.quickCollapsed) {
+        this.setData({ quickCollapsed: false });
+      }
       wx.showToast({ title: firstError, icon: 'none' });
       return;
     }
@@ -728,6 +1353,23 @@ Page({
     this._submitting = true;
     this.setData({ saving: true });
 
+    var targetMode = this.data.storageMode;
+    var currentId = this._id || '';
+    return this.preparePhotos(targetMode, currentId)
+      .then(function (photos) {
+        return self._saveRecordWithPhotos(photos);
+      })
+      .catch(function (error) {
+        self._submitting = false;
+        self.setData({ saving: false });
+        self.showSaveFailure(
+          cloudErrorMessage(error, '照片处理失败，请稍后重试')
+        );
+      });
+  },
+
+  _saveRecordWithPhotos: function (photos) {
+    var self = this;
     var isFreedive = this.data.isFreedive;
     var sites = this.data.diveSites
       .filter(function (site) {
@@ -772,10 +1414,16 @@ Page({
       longestDiveTime: isFreedive ? longestDiveTime : 0,
       underwaterTime: isFreedive ? underwaterTime : 0,
       waterType: isFreedive ? this.data.waterType : '',
-      notes: this.data.notes.trim()
+      notes: this.data.notes.trim(),
+      photos: photos || [],
+      planId: this.data.planId || '',
+      planTitle:
+        this.data.planTitle ||
+        (this.data.planId ? this.data.location.trim() : '')
     };
 
     function onSaved(message) {
+      self.clearCurrentDraft();
       getApp().globalData.logsDirty = true;
       getApp().globalData.lastDiveType = payload.diveType;
       wx.showToast({
@@ -807,12 +1455,7 @@ Page({
       if (!localSaved) {
         self._submitting = false;
         self.setData({ saving: false });
-        wx.showModal({
-          title: '保存失败',
-          content: '本机存储空间不足，请清理后重试。',
-          showCancel: false,
-          confirmColor: '#0B3D48'
-        });
+        self.showSaveFailure('本机存储空间不足，请清理后重试。');
         return;
       }
 
@@ -836,12 +1479,9 @@ Page({
             localStore.remove('logs', newLocalId);
             self._submitting = false;
             self.setData({ saving: false });
-            wx.showModal({
-              title: '保存失败',
-              content: cloudErrorMessage(error, '请稍后重试'),
-              showCancel: false,
-              confirmColor: '#0B3D48'
-            });
+            self.showSaveFailure(
+              cloudErrorMessage(error, '请稍后重试')
+            );
           });
         return;
       }
@@ -885,12 +1525,9 @@ Page({
       .catch(function (error) {
         self._submitting = false;
         self.setData({ saving: false });
-        wx.showModal({
-          title: '保存失败',
-          content: cloudErrorMessage(error, '请稍后重试'),
-          showCancel: false,
-          confirmColor: '#0B3D48'
-        });
+        self.showSaveFailure(
+          cloudErrorMessage(error, '请稍后重试')
+        );
       });
   },
 

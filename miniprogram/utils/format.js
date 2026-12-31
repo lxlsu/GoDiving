@@ -78,6 +78,29 @@ function formatDuration(seconds) {
 /**
  * 兼容旧记录：旧记录只有 diveTime，没有 diveType、diveDate 等字段。
  */
+function normalizePhotos(value) {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  var seen = {};
+  var photos = [];
+  value.forEach(function (photo) {
+    var source =
+      typeof photo === 'string'
+        ? photo
+        : photo && typeof photo === 'object'
+          ? photo.src || photo.fileId || photo.localPath || ''
+          : '';
+    source = String(source || '').trim();
+    if (!source || seen[source]) {
+      return;
+    }
+    seen[source] = true;
+    photos.push(source);
+  });
+  return photos.slice(0, 9);
+}
+
 function normalizeLog(log) {
   var item = log || {};
   var type = item.diveType === 'freedive' ? 'freedive' : 'scuba';
@@ -129,6 +152,7 @@ function normalizeLog(log) {
     waterType: type === 'freedive' ? item.waterType || '' : '',
     waterTemp: type === 'scuba' ? Number(item.waterTemp) || 0 : 0,
     breathHold: type === 'freedive' ? Number(item.breathHold) || 0 : 0,
+    photos: normalizePhotos(item.photos),
     location: item.location || ''
   });
 }
@@ -254,6 +278,8 @@ function decorateLog(log) {
       item.diveSites && item.diveSites.length > 1
         ? item.diveSites.length + ' 个潜点'
         : '',
+    coverPhoto: item.photos[0] || '',
+    photoCount: item.photos.length,
     displayLocation:
       item.location ||
       (item.diveType === 'freedive' ? '自由潜' : '未命名潜点'),

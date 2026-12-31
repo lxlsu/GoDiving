@@ -75,7 +75,7 @@
 .nav-row {
   display: flex;
   align-items: center;
-  padding: 0 40rpx;
+  padding: 0 32rpx;
 }
 
 .brand {
@@ -124,7 +124,7 @@
 .hero-main {
   position: relative;
   z-index: 2;
-  padding: 0 40rpx;
+  padding: 0 32rpx;
 }
 
 .hero-top {
@@ -241,7 +241,7 @@
   margin-top: 2rpx;
   font-size: 22rpx;
   letter-spacing: 1rpx;
-  color: #a88d61;
+  color: #c2a674;
 }
 
 .cert-chevron {
@@ -290,7 +290,7 @@
   z-index: 3;
   min-height: 480rpx;
   margin-top: -48rpx;
-  padding: 48rpx 40rpx 0;
+  padding: 48rpx 32rpx 0;
   border-radius: 40rpx 40rpx 0 0;
   background: #f3f1e9;
 }
@@ -311,7 +311,7 @@
   min-width: 0;
   padding: 18rpx 22rpx;
   border-radius: 19rpx;
-  transition: background 160ms ease;
+  transition: background 160ms ease, opacity 160ms ease;
 }
 
 .type-tab + .type-tab {
@@ -321,6 +321,10 @@
 .type-tab-active {
   background: #0b3d48;
   box-shadow: 0 8rpx 20rpx rgba(5, 47, 58, 0.16);
+}
+
+.type-tab-hover {
+  opacity: 0.82;
 }
 
 .type-tab-copy {
@@ -348,7 +352,7 @@
   margin-left: 10rpx;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 32rpx;
-  color: #7e9189;
+  color: #566b63;
 }
 
 .type-tab-active .type-tab-name {
@@ -356,7 +360,7 @@
 }
 
 .type-tab-active .type-tab-en {
-  color: #b99e71;
+  color: #d4b47e;
 }
 
 .type-tab-active .type-tab-count {
@@ -419,7 +423,7 @@
 
 .search-placeholder {
   font-size: 24rpx;
-  color: #7d8d86;
+  color: #6e8178;
 }
 
 .search-clear {
@@ -514,7 +518,7 @@
   display: block;
   font-size: 22rpx;
   letter-spacing: 2rpx;
-  color: #8a7a59;
+  color: #7a6742;
 }
 
 .utility-arrow {
@@ -589,12 +593,16 @@
   border-radius: 999rpx;
   font-size: 24rpx;
   color: #768b82;
-  transition: background 150ms ease, color 150ms ease;
+  transition: background 150ms ease, color 150ms ease, opacity 150ms ease;
 }
 
 .sort-option-active {
   background: #0b3d48;
   color: #f7ead2;
+}
+
+.sort-option-hover {
+  opacity: 0.72;
 }
 
 .section-head {
@@ -873,7 +881,7 @@
 .month-latest {
   margin-top: 4rpx;
   font-size: 22rpx;
-  color: #74857e;
+  color: #5f726b;
 }
 
 .log-card {
@@ -991,7 +999,7 @@
 .meta-dot {
   margin: 0 10rpx;
   font-size: 24rpx;
-  color: #74857e;
+  color: #5f726b;
 }
 
 .bottle-pill {
@@ -1008,6 +1016,47 @@
   font-size: 40rpx;
   font-weight: 300;
   color: #afbeb8;
+}
+
+.log-card-photo-first {
+  flex-wrap: wrap;
+}
+
+.log-cover-wrap {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 300rpx;
+  margin-bottom: 18rpx;
+  overflow: hidden;
+  border-radius: 18rpx;
+  background: #e7e2d6;
+}
+
+.log-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.log-cover-count {
+  position: absolute;
+  right: 14rpx;
+  bottom: 14rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(10, 40, 44, 0.65);
+  color: #fff;
+  font-size: 20rpx;
+}
+
+.log-thumb {
+  flex: 0 0 96rpx;
+  width: 96rpx;
+  height: 96rpx;
+  margin-left: 14rpx;
+  border-radius: 14rpx;
+  background: #e7e2d6;
 }
 
 .sync-note {
@@ -1045,7 +1094,7 @@
   display: block;
   font-size: 22rpx;
   letter-spacing: 4rpx;
-  color: #8a7a59;
+  color: #7a6742;
 }
 
 .export-entry-title {
@@ -1076,7 +1125,7 @@
   display: block;
   font-size: 22rpx;
   letter-spacing: 4rpx;
-  color: #8a7a59;
+  color: #7a6742;
 }
 
 .feedback-entry-title {

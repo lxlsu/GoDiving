@@ -37,6 +37,101 @@ function itemKey(prefix) {
   return prefix + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
 }
 
+var GEAR_DEFINITIONS = [
+  { key: 'mask', label: '面镜' },
+  { key: 'snorkel', label: '呼吸管' },
+  { key: 'fins', label: '脚蹼' },
+  { key: 'suit', label: '湿衣 / 干衣' },
+  { key: 'bcd', label: 'BCD' },
+  { key: 'regulator', label: '调节器' },
+  { key: 'computer', label: '电脑表' },
+  { key: 'boots', label: '潜水靴' },
+  { key: 'other', label: '其他装备' }
+];
+
+function normalizeGearChecklist(items) {
+  return (Array.isArray(items) ? items : [])
+    .map(function (item) {
+      var name =
+        typeof item === 'string'
+          ? item
+          : item && (item.name || item.text);
+      return {
+        name: String(name || '').trim(),
+        checked: Boolean(item && (item.checked || item.done))
+      };
+    })
+    .filter(function (item) {
+      return item.name;
+    });
+}
+
+function buildGearChecklist(profile) {
+  var equipment = (profile && profile.equipment) || {};
+  var meta = (profile && profile.equipmentMeta) || {};
+  var result = [];
+  var seen = {};
+
+  function push(name) {
+    if (!name || seen[name]) {
+      return;
+    }
+    seen[name] = true;
+    result.push({ name: name, checked: false });
+  }
+
+  GEAR_DEFINITIONS.forEach(function (definition) {
+    var info = meta[definition.key];
+    var owned = false;
+    var carry = false;
+    var configured = false;
+    if (info) {
+      owned = Boolean(info.owned);
+      carry = Boolean(info.carry);
+      configured =
+        info.configured !== undefined
+          ? Boolean(info.configured)
+          : Boolean(owned || carry);
+    } else {
+      owned = Boolean(equipment[definition.key]);
+      carry = owned;
+      configured = owned;
+    }
+    if (!configured) {
+      return;
+    }
+    if (owned && carry) {
+      push(definition.label);
+    } else if (!owned) {
+      push('租用：' + definition.label);
+    }
+  });
+
+  return result;
+}
+
+function fetchGearProfile() {
+  var preference = storageMode.get('profile');
+  var localProfile = localStore.getProfile();
+  if (preference === 'local') {
+    return Promise.resolve(localProfile);
+  }
+  if (!wx.cloud || !wx.cloud.database) {
+    return Promise.resolve(localProfile);
+  }
+  return wx.cloud
+    .database()
+    .collection(config.diverProfilesCollection)
+    .limit(1)
+    .get()
+    .then(function (res) {
+      return (res.data && res.data[0]) || null;
+    })
+    .catch(function () {
+      return localProfile;
+    });
+}
+
 var PLACE_OPTIONS = [
   { name: '重庆', code: 'CKG', region: '中国', keywords: '重庆 江北 ckg chongqing' },
   { name: '香港', code: 'HKG', region: '中国香港', keywords: '香港 赤鱲角 hkg hongkong' },
@@ -984,6 +1079,11 @@ Page({
     autoSaveStatus: '',
     lastSavedLabel: '',
     storageMode: 'cloud',
+    gearChecklist: [],
+    gearChecklistReady: false,
+    gearAdding: false,
+    gearNewName: '',
+    linkedLogCount: 0,
     exporting: false,
     exportFormatVisible: false,
     exportCanvasHeight: 800,
@@ -1030,6 +1130,15 @@ Page({
 
     if (id) {
       this.loadPlan(id);
+    } else {
+      this.loadGearChecklist();
+    }
+  },
+
+  onShow: function () {
+    if (this.data.planId) {
+      this.refreshLinkedLogs();
+      this.loadGearChecklist();
     }
   },
 
@@ -1336,6 +1445,9 @@ Page({
               })
             : [emptyItinerary()];
 
+        var gearChecklist = normalizeGearChecklist(plan.gearChecklist);
+        var gearChecklistReady = Boolean(plan.gearChecklistReady);
+
         self._planId = plan._id;
         self._sourceLocalId = plan.sourceLocalId || '';
         self.setData({
@@ -1356,9 +1468,14 @@ Page({
           itinerary: decorateItinerary(itinerary),
           bookings: bookings,
           costs: costs,
-          totalCost: String(totalOf(costs))
+          totalCost: String(totalOf(costs)),
+          gearChecklist: gearChecklist,
+          gearChecklistReady: gearChecklistReady,
+          linkedLogCount: 0
         });
         self.refreshCountdownLabel();
+        self.loadGearChecklist();
+        self.refreshLinkedLogs();
   },
 
   scheduleAutoSave: function () {
@@ -2271,6 +2388,233 @@ Page({
     return '';
   },
 
+  recordDive: function () {
+    if (!this._planId) {
+      wx.showToast({ title: '计划保存后再记录潜水', icon: 'none' });
+      return;
+    }
+    if (!this.data.destination.trim()) {
+      wx.showToast({ title: '请先填写目的地', icon: 'none' });
+      return;
+    }
+    var title = this.data.destination.trim();
+    var range = this.itineraryRange();
+    var startDate =
+      (range && range.departDate) || this.data.departDate || '';
+    var endDate =
+      (range && range.returnDate) ||
+      this.data.returnDate ||
+      startDate;
+    var today = this.data.today || todayString();
+    var diveDate = today;
+    if (endDate && endDate < today) {
+      diveDate = endDate;
+    }
+    wx.navigateTo({
+      url:
+        '/pages/log-edit/log-edit?location=' +
+        encodeURIComponent(title) +
+        '&planId=' +
+        encodeURIComponent(this._planId) +
+        '&planTitle=' +
+        encodeURIComponent(title) +
+        '&date=' +
+        encodeURIComponent(diveDate)
+    });
+  },
+
+  refreshLinkedLogs: function () {
+    var self = this;
+    var planId = this._planId || this.data.planId;
+    if (!planId) {
+      return;
+    }
+    var localCount = localStore.list('logs').filter(function (log) {
+      return log && log.planId === planId;
+    }).length;
+    if (!wx.cloud || !wx.cloud.database) {
+      self.setData({ linkedLogCount: localCount });
+      return;
+    }
+    wx.cloud
+      .database()
+      .collection(config.logsCollection)
+      .where({ planId: planId })
+      .count()
+      .then(function (res) {
+        if (self._planId !== planId) {
+          return;
+        }
+        self.setData({
+          linkedLogCount: localCount + ((res && res.total) || 0)
+        });
+      })
+      .catch(function () {
+        if (self._planId === planId) {
+          self.setData({ linkedLogCount: localCount });
+        }
+      });
+  },
+
+  loadGearChecklist: function () {
+    var self = this;
+    if (this._checklistLoading || this.data.gearChecklistReady) {
+      return;
+    }
+    this._checklistLoading = true;
+    return fetchGearProfile()
+      .then(function (profile) {
+        self._checklistLoading = false;
+        if (!profile) {
+          self.setData({ gearChecklistReady: true });
+          return;
+        }
+        var generated = buildGearChecklist(profile);
+        var existing = self.data.gearChecklist || [];
+        var names = {};
+        existing.forEach(function (item) {
+          names[item.name] = true;
+        });
+        var merged = existing.slice();
+        generated.forEach(function (item) {
+          if (!names[item.name]) {
+            merged.push(item);
+            names[item.name] = true;
+          }
+        });
+        self.setData({
+          gearChecklist: merged,
+          gearChecklistReady: true
+        });
+        if (self.data.destination.trim()) {
+          self.scheduleAutoSave();
+        }
+      })
+      .catch(function () {
+        self._checklistLoading = false;
+      });
+  },
+
+  refreshGearFromProfile: function () {
+    var self = this;
+    if (this._checklistLoading) {
+      return;
+    }
+    this._checklistLoading = true;
+    fetchGearProfile()
+      .then(function (profile) {
+        self._checklistLoading = false;
+        if (!profile) {
+          wx.showToast({ title: '还没有潜水档案', icon: 'none' });
+          return;
+        }
+        var generated = buildGearChecklist(profile);
+        var existing = self.data.gearChecklist || [];
+        var names = {};
+        existing.forEach(function (item) {
+          names[item.name] = true;
+        });
+        var merged = existing.slice();
+        var added = 0;
+        generated.forEach(function (item) {
+          if (!names[item.name]) {
+            merged.push(item);
+            names[item.name] = true;
+            added += 1;
+          }
+        });
+        self.setData({
+          gearChecklist: merged,
+          gearChecklistReady: true
+        });
+        if (self.data.destination.trim()) {
+          self.scheduleAutoSave();
+        }
+        wx.showToast({
+          title:
+            added > 0
+              ? '已补充 ' + added + ' 项装备'
+              : generated.length
+                ? '清单已是最新'
+                : '档案里还没有标记携带装备',
+          icon: 'none'
+        });
+      })
+      .catch(function () {
+        self._checklistLoading = false;
+        wx.showToast({ title: '读取档案失败', icon: 'none' });
+      });
+  },
+
+  toggleGearItem: function (event) {
+    var index = Number(event.currentTarget.dataset.index);
+    var list = (this.data.gearChecklist || []).slice();
+    if (!list[index]) {
+      return;
+    }
+    list[index] = Object.assign({}, list[index], {
+      checked: !list[index].checked
+    });
+    this.setData({ gearChecklist: list });
+    this.scheduleAutoSave();
+  },
+
+  startGearItem: function () {
+    this.setData({
+      gearAdding: true,
+      gearNewName: ''
+    });
+  },
+
+  cancelGearItem: function () {
+    this.setData({
+      gearAdding: false,
+      gearNewName: ''
+    });
+  },
+
+  onGearNewNameInput: function (event) {
+    this.setData({
+      gearNewName: event.detail.value
+    });
+  },
+
+  confirmGearItem: function () {
+    var name = String(this.data.gearNewName || '').trim();
+    if (!name) {
+      wx.showToast({ title: '请输入物品名称', icon: 'none' });
+      return;
+    }
+    var list = (this.data.gearChecklist || []).slice();
+    var exists = list.some(function (item) {
+      return item.name === name;
+    });
+    if (exists) {
+      wx.showToast({ title: '清单里已有这一项', icon: 'none' });
+      return;
+    }
+    list.push({ name: name, checked: false });
+    this.setData({
+      gearChecklist: list,
+      gearChecklistReady: true,
+      gearAdding: false,
+      gearNewName: ''
+    });
+    this.scheduleAutoSave();
+  },
+
+  removeGearItem: function (event) {
+    var index = Number(event.currentTarget.dataset.index);
+    var list = (this.data.gearChecklist || []).filter(function (item, itemIndex) {
+      return itemIndex !== index;
+    });
+    this.setData({
+      gearChecklist: list,
+      gearChecklistReady: true
+    });
+    this.scheduleAutoSave();
+  },
+
   buildPayload: function () {
     var costs = this.data.costs
       .filter(function (cost) {
@@ -2390,7 +2734,9 @@ Page({
         .join('\n'),
       bookings: bookings,
       costs: costs,
-      totalCost: totalOf(costs)
+      totalCost: totalOf(costs),
+      gearChecklist: normalizeGearChecklist(this.data.gearChecklist),
+      gearChecklistReady: Boolean(this.data.gearChecklistReady)
     };
   },
 
@@ -2402,6 +2748,34 @@ Page({
         ? 'local'
         : 'cloud';
     return plansUtil.normalizePlan(payload);
+  },
+
+  openPlanMore: function () {
+    var self = this;
+    var planId = this._planId || this.data.planId;
+    if (!planId) {
+      return;
+    }
+    var logLabel = '记录这次行程的潜水';
+    if (this.data.linkedLogCount) {
+      logLabel += '（已记录 ' + this.data.linkedLogCount + ' 潜）';
+    }
+    wx.showActionSheet({
+      itemList: [
+        logLabel,
+        '导出行程（图片 / PDF）',
+        '删除这份计划'
+      ],
+      success: function (res) {
+        if (res.tapIndex === 0) {
+          self.recordDive();
+        } else if (res.tapIndex === 1) {
+          self.openExportFormat();
+        } else if (res.tapIndex === 2) {
+          self.removePlan();
+        }
+      }
+    });
   },
 
   openExportFormat: function () {

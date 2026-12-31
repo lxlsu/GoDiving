@@ -1,4 +1,5 @@
 var config = require('../../config');
+var format = require('../../utils/format');
 
 function extensionOf(path) {
   var match = /\.([a-zA-Z0-9]+)(?:\?|$)/.exec(String(path || ''));
@@ -49,6 +50,27 @@ function feedbackErrorMessage(error) {
   return message || '请稍后重试，并确认已创建 user_feedback 集合。';
 }
 
+function decorateFeedback(doc) {
+  var item = doc || {};
+  var images = Array.isArray(item.images)
+    ? item.images.filter(function (image) {
+        return typeof image === 'string' && image;
+      })
+    : [];
+  var reply = String(item.reply || '').trim();
+  return {
+    id: item._id || item.id || 'feedback-' + Date.now(),
+    content: String(item.content || ''),
+    contact: String(item.contact || ''),
+    images: images,
+    reply: reply,
+    repliedLabel: format.formatTimestamp(item.repliedAt) || '',
+    hasReply: Boolean(reply),
+    createdAt: item.createdAt || '',
+    createdLabel: format.formatTimestamp(item.createdAt) || '刚刚'
+  };
+}
+
 Page({
   data: {
     content: '',
@@ -56,7 +78,82 @@ Page({
     images: [],
     maxImages: 3,
     submitting: false,
-    uploadStatus: ''
+    uploadStatus: '',
+    history: [],
+    historyLoading: false,
+    historyLoaded: false,
+    historyError: ''
+  },
+
+  onLoad: function () {
+    this.loadHistory();
+  },
+
+  onShow: function () {
+    if (this._shownOnce) {
+      this.loadHistory();
+    }
+    this._shownOnce = true;
+  },
+
+  loadHistory: function () {
+    var self = this;
+    if (this._historyLoading) {
+      return;
+    }
+    this._historyLoading = true;
+    this.setData({
+      historyLoading: true,
+      historyError: ''
+    });
+    return wx.cloud
+      .database()
+      .collection(config.feedbackCollection)
+      .orderBy('createdAt', 'desc')
+      .limit(20)
+      .get()
+      .then(function (res) {
+        self._historyLoading = false;
+        self.setData({
+          historyLoading: false,
+          historyLoaded: true,
+          historyError: '',
+          history: (res.data || []).map(function (doc) {
+            return decorateFeedback(doc);
+          })
+        });
+        if (self._historyReload) {
+          self._historyReload = false;
+          self.loadHistory();
+        }
+      })
+      .catch(function (error) {
+        self._historyLoading = false;
+        self.setData({
+          historyLoading: false,
+          historyLoaded: true,
+          historyError: isMissingCollectionError(error)
+            ? ''
+            : '反馈记录暂时无法读取，请稍后再试。'
+        });
+        if (self._historyReload) {
+          self._historyReload = false;
+          self.loadHistory();
+        }
+      });
+  },
+
+  previewHistoryImage: function (event) {
+    var historyIndex = Number(event.currentTarget.dataset.history);
+    var imageIndex = Number(event.currentTarget.dataset.image);
+    var item = (this.data.history || [])[historyIndex];
+    if (!item || !item.images || !item.images.length) {
+      return;
+    }
+    wx.previewImage({
+      current: item.images[imageIndex] || item.images[0],
+      urls: item.images
+    });
   },
 
   onContentInput: function (event) {
@@ -136,6 +233,7 @@ Page({
     }
 
     var content = String(this.data.content || '').trim();
+    var contact = String(this.data.contact || '').trim();
     if (!content && !this.data.images.length) {
       wx.showToast({
         title: '写点内容或添加图片',
@@ -182,30 +280,55 @@ Page({
           data: {
             content: content,
             images: uploaded,
-            contact: String(self.data.contact || '').trim(),
+            contact: contact,
             status: 'new',
+            reply: '',
+            repliedAt: null,
             createdAt: wx.cloud.database().serverDate()
           }
         })
-        .then(function () {
+        .then(function (res) {
+          var newItem = decorateFeedback({
+            _id: (res && res._id) || '',
+            content: content,
+            contact: contact,
+            images: uploaded,
+            createdAt: new Date().toISOString()
+          });
+          var history = [newItem]
+            .concat(
+              (self.data.history || []).filter(function (item) {
+                return item.id !== newItem.id;
+              })
+            )
+            .slice(0, 20);
           self.setData({
             submitting: false,
             uploadStatus: '',
             content: '',
             contact: '',
-            images: []
+            images: [],
+            history: history,
+            historyLoading: false,
+            historyLoaded: true,
+            historyError: ''
           });
+          if (self._historyLoading) {
+            self._historyReload = true;
+          }
           wx.showToast({
             title: '感谢反馈',
             icon: 'success'
           });
           setTimeout(function () {
-            wx.navigateBack({
-              fail: function () {
-                wx.reLaunch({ url: '/pages/index/index' });
-              }
-            });
-          }, 700);
+            if (wx.pageScrollTo) {
+              wx.pageScrollTo({
+                selector: '#feedback-history',
+                duration: 300,
+                fail: function () {}
+              });
+            }
+          }, 120);
         })
         .catch(fail);
     }

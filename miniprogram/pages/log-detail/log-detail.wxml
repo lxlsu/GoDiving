@@ -29,6 +29,24 @@
     </view>
 
     <view class="detail-body">
+      <view wx:if="{{log.photos.length}}" class="detail-photos">
+        <view class="detail-photo-head">
+          <text class="detail-photo-title">水下照片</text>
+          <text class="detail-photo-count">{{log.photoCount}} 张</text>
+        </view>
+        <view class="detail-photo-grid">
+          <image
+            wx:for="{{log.photos}}"
+            wx:key="*this"
+            class="detail-photo"
+            src="{{item}}"
+            mode="aspectFill"
+            data-index="{{index}}"
+            bindtap="previewPhoto"
+          />
+        </view>
+      </view>
+
       <view class="info-card">
         <block wx:if="{{log.diveType === 'freedive'}}">
           <view class="info-row">
@@ -86,6 +104,10 @@
             <text class="info-value info-value-wrap">{{log.diveSiteInfo}}</text>
           </view>
         </block>
+        <view wx:if="{{log.planId}}" class="info-row" bindtap="openPlan">
+          <text class="info-label">关联行程</text>
+          <text class="info-value info-value-link">{{log.planTitle || log.displayLocation}} ›</text>
+        </view>
         <view class="info-row">
           <text class="info-label">记录编号</text>
           <text class="info-value serif">#{{log.recordNo}}</text>

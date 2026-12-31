@@ -1,7 +1,17 @@
 <view class="profile-page page-fade">
   <view class="profile-hero">
     <view class="hero-line"></view>
-    <text class="profile-kicker">DIVER PROFILE</text>
+    <view class="hero-top-row">
+      <text class="profile-kicker">DIVER PROFILE</text>
+      <view
+        wx:if="{{!loading && !loadError}}"
+        class="hero-more"
+        hover-class="hero-more-hover"
+        bindtap="openProfileMore"
+      >
+        <text>更多操作</text>
+      </view>
+    </view>
     <text class="profile-title">潜水档案</text>
     <text class="profile-sub">装备与潜店资料一次填好，需要时直接导出。</text>
   </view>
@@ -214,7 +224,6 @@
           >
             <view class="date-picker-inner">
               <text class="{{lastDiveDate ? 'date-value' : 'date-placeholder'}}">{{lastDiveDate || '选择日期'}}</text>
-              <text class="date-caret">⌄</text>
             </view>
           </picker>
         </view>
@@ -324,9 +333,6 @@
     </view>
 
     <view class="profile-actions">
-      <button class="recognize-button" hover-class="export-button-hover" bindtap="goShopForm">
-        <text>识别潜店表格并填写</text>
-      </button>
       <button
         class="save-button {{manualSaving ? 'save-button-disabled' : ''}}"
         hover-class="save-button-hover"
@@ -335,12 +341,6 @@
       >
         <text>{{manualSaving ? '正在保存…' : '保存潜水档案'}}</text>
       </button>
-      <button
-        class="export-button"
-        hover-class="export-button-hover"
-        disabled="{{exporting}}"
-        bindtap="exportProfile"
-      >{{exporting ? '正在导出…' : '导出潜水员信息'}}</button>
     </view>
 
     <view class="privacy-note">

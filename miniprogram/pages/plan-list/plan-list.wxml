@@ -81,7 +81,6 @@
           hover-class="plan-detail-toggle-hover"
         >
           <text>{{item.expanded ? '收起详情' : '展开日程、航班与费用'}}</text>
-          <text class="plan-detail-caret">{{item.expanded ? '⌃' : '⌄'}}</text>
         </view>
 
         <block wx:if="{{item.expanded}}">

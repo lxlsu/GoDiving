@@ -157,7 +157,9 @@ Page({
     nextPlan: null,
     keyword: '',
     searchVisible: false,
-    searchNoResult: false
+    searchNoResult: false,
+    hasPhotos: false,
+    photoFirst: false
   },
 
   onLoad: function () {
@@ -240,6 +242,13 @@ Page({
         var freediveLogs = logs.filter(function (log) {
           return log.diveType === 'freedive';
         });
+        var app = getApp();
+        if (app && app.globalData) {
+          app.globalData.latestLogs = {
+            scuba: scubaLogs[0] || null,
+            freedive: freediveLogs[0] || null
+          };
+        }
 
         self._views = {
           scuba: {
@@ -367,6 +376,9 @@ Page({
     }
     patch.searchVisible = logs.length > 0 || Boolean(keyword);
     patch.searchNoResult = Boolean(keyword) && filtered.length === 0;
+    patch.hasPhotos = logs.some(function (log) {
+      return Boolean(log.photos && log.photos.length);
+    });
     patch.sectionKicker =
       sort === 'location'
         ? 'DIVE SITES'
@@ -411,6 +423,10 @@ Page({
     }
     this.setData(patch);
     this.applyView(type, sort);
+  },
+
+  togglePhotoFirst: function () {
+    this.setData({ photoFirst: !this.data.photoFirst });
   },
 
   retry: function () {
