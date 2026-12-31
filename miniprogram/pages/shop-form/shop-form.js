@@ -61,10 +61,6 @@ function normalizeLabel(value) {
     .replace(/[^\u4e00-\u9fa5a-z0-9]/g, '');
 }
 
-function joinParts(parts) {
-  return parts.filter(Boolean).join(' · ');
-}
-
 function uniqueJoin(parts) {
   var seen = {};
   var result = [];
@@ -92,7 +88,6 @@ function buildDefinitions(profile) {
   var hasRental = Object.keys(EQUIPMENT_LABELS).some(function (key) {
     return isRentalItem(equipmentMeta, key);
   });
-  var hotelRoom = joinParts([profile.hotel, profile.roomNumber]);
   var namePinyin = uniqueJoin([profile.passportName, profile.pinyin]);
 
   var definitions = [
@@ -130,24 +125,6 @@ function buildDefinitions(profile) {
         'english name'
       ],
       value: profile.pinyin || ''
-    },
-    {
-      key: 'hotelRoom',
-      label: '酒店-房间号',
-      aliases: ['酒店-房间号', '酒店房间号', '酒店及房间号', '住宿房间', 'hotel room', 'hotel & room'],
-      value: hotelRoom
-    },
-    {
-      key: 'hotel',
-      label: '酒店',
-      aliases: ['酒店名称', '酒店', 'hotel'],
-      value: profile.hotel || ''
-    },
-    {
-      key: 'roomNumber',
-      label: '房间号',
-      aliases: ['房间号', '房号', 'room number', 'room no', 'room'],
-      value: profile.roomNumber || ''
     },
     {
       key: 'heightCm',
@@ -242,18 +219,6 @@ function buildDefinitions(profile) {
       label: '上次潜水地点',
       aliases: ['上次潜水地点', '最近一次潜水地点', '最后潜水地点', 'last dive location'],
       value: profile.lastDiveLocation || ''
-    },
-    {
-      key: 'flightInfo',
-      label: '航班信息',
-      aliases: ['航班信息', '航班', 'flight information', 'flight info', 'flight'],
-      value: profile.flightInfo || ''
-    },
-    {
-      key: 'itinerary',
-      label: '行程项目',
-      aliases: ['行程项目', '行程安排', '行程', 'itinerary', 'trip schedule'],
-      value: profile.itinerary || ''
     },
     {
       key: 'rentalNeeded',

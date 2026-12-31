@@ -21,9 +21,9 @@
     <view class="storage-mode-card">
       <view class="storage-mode-copy">
         <text class="storage-mode-label">保存到</text>
-        <text class="storage-mode-hint">{{storageMode === 'local' ? '只保存在本机，不上传云端' : '保存到微信云数据库'}}</text>
+        <text class="storage-mode-hint">{{isEdit && originalStorageMode && storageMode !== originalStorageMode ? (storageMode === 'cloud' ? '保存后会转存到云存储' : '保存后会转为本地保存') : (storageMode === 'local' ? '只保存在本机，不上传云端' : '保存到微信云数据库')}}</text>
       </view>
-      <view wx:if="{{!isEdit}}" class="storage-mode-toggle">
+      <view class="storage-mode-toggle">
         <view
           class="storage-mode-option {{storageMode === 'cloud' ? 'storage-mode-active' : ''}}"
           data-mode="cloud"
@@ -35,7 +35,6 @@
           bindtap="onStorageModeChange"
         >本地</view>
       </view>
-      <text wx:else class="storage-mode-locked">{{storageMode === 'local' ? '本地' : '云存储'}}</text>
     </view>
 
     <view wx:if="{{!isEdit}}" class="type-picker">
@@ -392,15 +391,16 @@
       <text>{{isFreedive ? '保存后会加入自由潜记录，并更新最近一次潜水' : '保存后会写入云数据库，并计入你的累计瓶数'}}</text>
     </view>
 
-    <button
-      class="save-button {{saving ? 'save-button-disabled' : ''}}"
-      hover-class="save-button-hover"
-      disabled="{{saving}}"
-      bindtap="save"
-    >
-      <text>{{saving ? '正在保存…' : '保存潜水记录'}}</text>
-      <text wx:if="{{!saving}}" class="save-arrow">→</text>
-    </button>
+    <view class="save-dock">
+      <button
+        class="save-button {{saving ? 'save-button-disabled' : ''}}"
+        hover-class="save-button-hover"
+        disabled="{{saving}}"
+        bindtap="save"
+      >
+        <text>{{saving ? '正在保存…' : '保存潜水记录'}}</text>
+      </button>
+    </view>
 
     <view class="edit-bottom-space"></view>
   </block>

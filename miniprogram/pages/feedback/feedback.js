@@ -5,6 +5,50 @@ function extensionOf(path) {
   return match ? match[1].toLowerCase() : 'jpg';
 }
 
+function isMissingCollectionError(error) {
+  var message = String(
+    (error && (error.errMsg || error.message)) || ''
+  );
+  var code = String(
+    (error && (error.errCode || error.code)) || ''
+  );
+  return (
+    code === '-502005' ||
+    code === 'DATABASE_COLLECTION_NOT_EXIST' ||
+    message.indexOf('collection not exists') > -1 ||
+    message.indexOf('Db or Table not exist') > -1 ||
+    message.indexOf('DATABASE_COLLECTION_NOT_EXIST') > -1 ||
+    message.indexOf('ResourceNotFound') > -1
+  );
+}
+
+function feedbackErrorMessage(error) {
+  var message = String(
+    (error && (error.errMsg || error.message)) || ''
+  );
+  if (isMissingCollectionError(error)) {
+    return (
+      '云数据库里还没有「' +
+      config.feedbackCollection +
+      '」集合。\n\n请打开云开发控制台 → 数据库，新建名为 ' +
+      config.feedbackCollection +
+      ' 的集合，权限设为「仅创建者可读写 / PRIVATE」，然后重新提交。\n\n当前填写的内容会保留，不需要重新输入。'
+    );
+  }
+  if (
+    message.indexOf('permission') > -1 ||
+    message.indexOf('PERMISSION') > -1 ||
+    message.indexOf('-502003') > -1
+  ) {
+    return (
+      '没有写入「' +
+      config.feedbackCollection +
+      '」集合的权限。请检查云开发控制台里该集合是否已创建，并把权限设为「仅创建者可读写 / PRIVATE」。'
+    );
+  }
+  return message || '请稍后重试，并确认已创建 user_feedback 集合。';
+}
+
 Page({
   data: {
     content: '',
@@ -123,10 +167,9 @@ Page({
       });
       wx.showModal({
         title: '提交失败',
-        content:
-          (error && (error.errMsg || error.message)) ||
-          '请稍后重试，并确认已创建 user_feedback 集合。',
+        content: feedbackErrorMessage(error),
         showCancel: false,
+        confirmText: '知道了',
         confirmColor: '#0B3D48'
       });
     }

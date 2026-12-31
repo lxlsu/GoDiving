@@ -36,7 +36,7 @@
 }
 
 .seal-top {
-  font-size: 10rpx;
+  font-size: 20rpx;
   line-height: 1;
   letter-spacing: 1rpx;
   color: #a98548;
@@ -44,16 +44,16 @@
 
 .seal-main {
   font-family: "Songti SC", "Times New Roman", serif;
-  font-size: 30rpx;
+  font-size: 32rpx;
   line-height: 1.1;
   color: #8f6b31;
 }
 
 .cert-kicker {
   display: block;
-  font-size: 17rpx;
+  font-size: 22rpx;
   letter-spacing: 4rpx;
-  color: #8a9d96;
+  color: #566b63;
 }
 
 .cert-title {
@@ -69,9 +69,9 @@
 .cert-sub {
   display: block;
   margin-top: 14rpx;
-  font-size: 23rpx;
+  font-size: 26rpx;
   line-height: 1.7;
-  color: #7d9089;
+  color: #4f645c;
 }
 
 .cert-loading {
@@ -79,8 +79,8 @@
   flex-direction: column;
   align-items: center;
   padding: 170rpx 0;
-  font-size: 23rpx;
-  color: #84978f;
+  font-size: 26rpx;
+  color: #566b63;
 }
 
 .loading-ring {
@@ -118,21 +118,21 @@
   border: 1rpx solid #a4563f;
   border-radius: 50%;
   font-family: Georgia, serif;
-  font-size: 32rpx;
+  font-size: 34rpx;
   color: #a4563f;
 }
 
 .error-title {
   margin-top: 22rpx;
   font-family: "Songti SC", Georgia, serif;
-  font-size: 32rpx;
+  font-size: 34rpx;
   font-weight: 600;
   color: #6f3326;
 }
 
 .error-desc {
   margin-top: 10rpx;
-  font-size: 22rpx;
+  font-size: 26rpx;
   line-height: 1.6;
   color: #9b6b5e;
   text-align: center;
@@ -140,10 +140,10 @@
 
 .retry-button {
   margin-top: 28rpx;
-  padding: 14rpx 32rpx;
+  padding: 18rpx 36rpx;
   border: 1rpx solid #6f3326;
   border-radius: 999rpx;
-  font-size: 22rpx;
+  font-size: 26rpx;
   color: #6f3326;
 }
 
@@ -151,10 +151,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20rpx;
-  padding: 16rpx 20rpx;
+  margin-bottom: 14rpx;
+  padding: 10rpx 16rpx;
   border: 1rpx solid rgba(11, 86, 97, 0.22);
-  border-radius: 18rpx;
+  border-radius: 16rpx;
   background: #f0eadb;
   box-shadow: 0 6rpx 16rpx rgba(10, 47, 53, 0.05);
 }
@@ -165,15 +165,15 @@
 
 .cert-storage-label {
   display: block;
-  font-size: 21rpx;
+  font-size: 24rpx;
   font-weight: 600;
   color: #123b3e;
 }
 
 .cert-storage-hint {
   display: block;
-  margin-top: 4rpx;
-  font-size: 16rpx;
+  margin-top: 2rpx;
+  font-size: 20rpx;
   color: #5f7a71;
 }
 
@@ -187,9 +187,12 @@
 }
 
 .cert-storage-option {
-  padding: 8rpx 16rpx;
+  display: flex;
+  align-items: center;
+  min-height: 48rpx;
+  padding: 6rpx 14rpx;
   border-radius: 999rpx;
-  font-size: 18rpx;
+  font-size: 20rpx;
   color: #5f766e;
 }
 
@@ -211,22 +214,26 @@
 
 .cert-count {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 40rpx;
+  font-size: 42rpx;
   color: #173b3e;
 }
 
 .cert-toolbar-label {
   margin-left: 12rpx;
-  font-size: 19rpx;
+  font-size: 24rpx;
   letter-spacing: 1rpx;
-  color: #93a39b;
+  color: #566b63;
 }
 
 .toolbar-upload {
-  padding: 12rpx 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 76rpx;
+  padding: 16rpx 26rpx;
   border: 1rpx solid rgba(11, 61, 72, 0.28);
   border-radius: 999rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   color: #0b5661;
 }
 
@@ -237,7 +244,7 @@
 }
 
 .certificate-card {
-  width: calc(50% - 8rpx);
+  width: 100%;
   margin-bottom: 18rpx;
   overflow: hidden;
   border: 1rpx solid rgba(16, 42, 46, 0.08);
@@ -248,7 +255,7 @@
 
 .cert-photo-wrap {
   position: relative;
-  height: 230rpx;
+  height: 480rpx;
   overflow: hidden;
   background: #e9e4d8;
 }
@@ -283,7 +290,7 @@
 }
 
 .thumb-loading {
-  font-size: 18rpx;
+  font-size: 24rpx;
   color: #8ea19a;
 }
 
@@ -314,13 +321,13 @@
 
 .thumb-error-title {
   font-family: "Songti SC", Georgia, serif;
-  font-size: 22rpx;
+  font-size: 26rpx;
   color: #78574c;
 }
 
 .thumb-error-desc {
   margin-top: 6rpx;
-  font-size: 17rpx;
+  font-size: 22rpx;
   color: #a68a7e;
 }
 
@@ -336,18 +343,18 @@
   padding: 2rpx 8rpx;
   border-radius: 999rpx;
   background: #e7e0ce;
-  font-size: 14rpx;
+  font-size: 22rpx;
   color: #7a6a4a;
 }
 
 .cert-date {
-  font-size: 18rpx;
+  font-size: 24rpx;
   color: #617b74;
 }
 
 .cert-size {
-  font-size: 16rpx;
-  color: #a0aea7;
+  font-size: 22rpx;
+  color: #74857e;
 }
 
 .cert-actions {
@@ -356,11 +363,15 @@
 }
 
 .cert-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex: 1;
-  padding: 14rpx 0;
+  min-height: 84rpx;
+  padding: 20rpx 0;
   border-right: 1rpx solid rgba(16, 42, 46, 0.07);
   text-align: center;
-  font-size: 18rpx;
+  font-size: 24rpx;
   color: #2a6462;
 }
 
@@ -378,12 +389,12 @@
 
 .secondary-button {
   width: 100%;
-  height: 78rpx;
+  height: 88rpx;
   margin-top: 14rpx;
   border: 1rpx solid rgba(11, 61, 72, 0.2);
   border-radius: 16rpx;
   background: #f7f3e8;
-  font-size: 22rpx;
+  font-size: 26rpx;
   color: #315b59;
 }
 
@@ -453,7 +464,7 @@
 }
 
 .photo-hint text {
-  font-size: 17rpx;
+  font-size: 22rpx;
   letter-spacing: 1rpx;
   color: #f5ead8;
 }
@@ -473,14 +484,14 @@
 
 .photo-error-title {
   font-family: "Songti SC", Georgia, serif;
-  font-size: 30rpx;
+  font-size: 32rpx;
   font-weight: 600;
   color: #5f3d32;
 }
 
 .photo-error-desc {
   margin-top: 10rpx;
-  font-size: 21rpx;
+  font-size: 26rpx;
   color: #967468;
 }
 
@@ -507,15 +518,15 @@
 
 .meta-label {
   display: block;
-  font-size: 18rpx;
+  font-size: 24rpx;
   letter-spacing: 1rpx;
-  color: #9aa9a2;
+  color: #5f726b;
 }
 
 .meta-value {
   display: block;
   margin-top: 9rpx;
-  font-size: 22rpx;
+  font-size: 26rpx;
   color: #385658;
 }
 
@@ -547,21 +558,14 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 96rpx;
+  height: 104rpx;
   border: 1rpx solid rgba(215, 184, 125, 0.42);
   border-radius: 18rpx;
   background: linear-gradient(135deg, #0c4d5a 0%, #073b4c 100%);
   box-shadow: 0 16rpx 34rpx rgba(5, 47, 58, 0.16);
-  font-size: 26rpx;
+  font-size: 28rpx;
   letter-spacing: 1rpx;
   color: #fbf0d9;
-}
-
-.button-arrow {
-  margin-left: 14rpx;
-  font-family: Georgia, serif;
-  font-size: 30rpx;
-  color: #d9ba83;
 }
 
 .button-hover {
@@ -570,12 +574,12 @@
 
 .remove-button {
   width: 100%;
-  height: 78rpx;
+  height: 88rpx;
   margin-top: 14rpx;
   border: 1rpx solid rgba(164, 86, 63, 0.2);
   border-radius: 16rpx;
   background: transparent;
-  font-size: 22rpx;
+  font-size: 26rpx;
   color: #9c5b49;
 }
 
@@ -677,16 +681,16 @@
 
 .empty-title {
   font-family: "Songti SC", Georgia, serif;
-  font-size: 34rpx;
+  font-size: 36rpx;
   font-weight: 600;
   color: #244447;
 }
 
 .empty-desc {
   margin-top: 14rpx;
-  font-size: 22rpx;
+  font-size: 26rpx;
   line-height: 1.8;
-  color: #869890;
+  color: #566b63;
   text-align: center;
 }
 
@@ -711,9 +715,9 @@
 
 .privacy-note text {
   flex: 1;
-  font-size: 19rpx;
+  font-size: 24rpx;
   line-height: 1.7;
-  color: #9aa9a1;
+  color: #5f726b;
 }
 
 .cert-bottom-space {
@@ -758,13 +762,13 @@
 .upload-title {
   margin-top: 24rpx;
   font-family: "Songti SC", Georgia, serif;
-  font-size: 31rpx;
+  font-size: 32rpx;
   font-weight: 600;
   color: #173b3e;
 }
 
 .upload-desc {
   margin-top: 10rpx;
-  font-size: 21rpx;
-  color: #8a9c95;
+  font-size: 26rpx;
+  color: #566b63;
 }

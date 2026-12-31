@@ -70,12 +70,23 @@
   <view class="content">
     <view class="utility-row">
       <view class="utility-card" hover-class="utility-card-hover" bindtap="goProfile">
-        <text class="utility-kicker">DIVE PROFILE</text>
+        <view class="utility-head">
+          <text class="utility-kicker">DIVE PROFILE</text>
+          <text class="utility-arrow">›</text>
+        </view>
         <text class="utility-title">潜水档案</text>
+        <text class="utility-sub">证件、装备与补充信息</text>
       </view>
       <view class="utility-card utility-card-plan" hover-class="utility-card-hover" bindtap="goPlan">
-        <text class="utility-kicker">DIVE PLANS</text>
-        <text class="utility-title">潜水计划</text>
+        <view class="utility-head">
+          <text class="utility-kicker">{{nextPlan ? 'NEXT DIVE' : 'DIVE PLANS'}}</text>
+          <view class="utility-head-right">
+            <text wx:if="{{nextPlan && nextPlan.countdown}}" class="utility-countdown">{{nextPlan.countdown}}</text>
+            <text class="utility-arrow">›</text>
+          </view>
+        </view>
+        <text class="utility-title">{{nextPlan ? nextPlan.destination : '潜水计划'}}</text>
+        <text class="utility-sub">{{nextPlan ? nextPlan.dateRangeLabel : '记录下一次出发'}}</text>
       </view>
     </view>
 
@@ -98,6 +109,25 @@
     <view class="latest-strip">
       <text class="latest-label">最近一次潜水</text>
       <text class="latest-value">{{latestLabel || '还没有记录'}}</text>
+    </view>
+
+    <view wx:if="{{searchVisible}}" class="search-bar">
+      <view class="search-icon"></view>
+      <input
+        class="search-input"
+        value="{{keyword}}"
+        placeholder="搜索地点、潜点或日期"
+        placeholder-class="search-placeholder"
+        confirm-type="search"
+        cursor-spacing="20"
+        bindinput="onSearchInput"
+      />
+      <view
+        wx:if="{{keyword}}"
+        class="search-clear"
+        hover-class="search-clear-hover"
+        bindtap="clearSearch"
+      >×</view>
     </view>
 
     <view class="section-head">
@@ -149,12 +179,26 @@
         <view class="empty-ring empty-ring-c"></view>
         <view class="empty-core"></view>
       </view>
-      <text class="empty-title">{{emptyTitle}}</text>
-      <view class="empty-desc">
+      <text class="empty-title">{{searchNoResult ? '没有找到匹配的记录' : emptyTitle}}</text>
+      <view wx:if="{{searchNoResult}}" class="empty-desc">
+        <text>换个地点、潜点或日期关键词试试。</text>
+      </view>
+      <view wx:else class="empty-desc">
         <text>{{emptyDescLine1}}</text>
         <text>{{emptyDescLine2}}</text>
       </view>
-      <view class="empty-button" bindtap="goAdd">记录第一次下潜</view>
+      <view
+        wx:if="{{searchNoResult}}"
+        class="empty-button"
+        hover-class="empty-button-hover"
+        bindtap="clearSearch"
+      >清空搜索</view>
+      <view
+        wx:else
+        class="empty-button"
+        hover-class="empty-button-hover"
+        bindtap="goAdd"
+      >记录第一次下潜</view>
     </view>
 
     <view wx:if="{{sections.length > 0}}" class="month-list">

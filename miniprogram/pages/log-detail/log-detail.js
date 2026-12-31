@@ -41,7 +41,19 @@ Page({
   },
 
   onShow: function () {
-    if (this._shownOnce && this._id) {
+    var globalData = getApp().globalData || {};
+    var idChanged = false;
+    if (
+      globalData.logIdMap &&
+      this._id &&
+      globalData.logIdMap[this._id]
+    ) {
+      var oldId = this._id;
+      this._id = globalData.logIdMap[oldId];
+      delete globalData.logIdMap[oldId];
+      idChanged = true;
+    }
+    if ((this._shownOnce || idChanged) && this._id) {
       this.load(true);
     }
     this._shownOnce = true;

@@ -2,6 +2,7 @@ var config = require('../../config');
 var format = require('../../utils/format');
 var statsUtil = require('../../utils/stats');
 var localStore = require('../../utils/local-store');
+var plansUtil = require('../../utils/plans');
 var exportUtil = require('../../utils/export');
 
 function getLayout() {
@@ -54,7 +55,17 @@ function fetchAllLogs() {
   return loadPage(0).catch(function () {
     return [];
   }).then(function (items) {
-    return items.concat(localStore.list('logs'));
+    var cloudList = items || [];
+    var cloudSourceIds = {};
+    cloudList.forEach(function (item) {
+      if (item && item.sourceLocalId) {
+        cloudSourceIds[item.sourceLocalId] = true;
+      }
+    });
+    var localList = localStore.list('logs').filter(function (item) {
+      return !(item && item._id && cloudSourceIds[item._id]);
+    });
+    return cloudList.concat(localList);
   });
 }
 
@@ -63,6 +74,52 @@ function buildTabs(scubaCount, freediveCount) {
     { key: 'scuba', label: '水肺', en: 'SCUBA', count: scubaCount },
     { key: 'freedive', label: '自由潜', en: 'FREEDIVE', count: freediveCount }
   ];
+}
+
+function buildNextPlanSummary(plans) {
+  var plan = plansUtil.getNextPlan(plans);
+  if (!plan) {
+    return null;
+  }
+
+  var today = format.getNowParts().date;
+  var end = plan.returnDate || plan.departDate || '';
+  if (!end || end < today) {
+    return null;
+  }
+
+  return {
+    _id: plan._id || '',
+    destination: plan.destination || '未命名计划',
+    dateRangeLabel: plan.dateRangeLabel || '',
+    countdown: plansUtil.getCountdownLabel(plan)
+  };
+}
+
+function filterLogs(logs, keyword) {
+  var query = String(keyword || '').trim().toLowerCase();
+  if (!query) {
+    return logs || [];
+  }
+
+  return (logs || []).filter(function (log) {
+    var fields = [
+      log.location,
+      log.diveDate,
+      log.diveEndDate,
+      log.waterType
+    ];
+    (log.diveSites || []).forEach(function (site) {
+      fields.push(site.name);
+    });
+    return fields.join(' ').toLowerCase().indexOf(query) > -1;
+  });
+}
+
+function countDives(logs) {
+  return (logs || []).reduce(function (total, log) {
+    return total + (Number(log.diveCount) || 1);
+  }, 0);
 }
 
 Page({
@@ -96,7 +153,11 @@ Page({
     loading: true,
     loaded: false,
     error: '',
-    exporting: false
+    exporting: false,
+    nextPlan: null,
+    keyword: '',
+    searchVisible: false,
+    searchNoResult: false
   },
 
   onLoad: function () {
@@ -117,10 +178,35 @@ Page({
       globalData.logsDirty = false;
       this.loadData(false);
     }
+    this.loadNextPlan();
   },
 
   onPullDownRefresh: function () {
     this.loadData(true);
+    this.loadNextPlan();
+  },
+
+  loadNextPlan: function () {
+    var self = this;
+    var seq = (this._nextPlanSeq || 0) + 1;
+    this._nextPlanSeq = seq;
+
+    return plansUtil
+      .fetchAllPlans()
+      .then(function (items) {
+        if (self._nextPlanSeq !== seq) {
+          return;
+        }
+        var plans = (items || []).map(plansUtil.normalizePlan);
+        self.setData({
+          nextPlan: buildNextPlanSummary(plans)
+        });
+      })
+      .catch(function () {
+        if (self._nextPlanSeq === seq) {
+          self.setData({ nextPlan: null });
+        }
+      });
   },
 
   loadData: function (fromPullDown) {
@@ -170,6 +256,7 @@ Page({
             sectionKicker: 'SCUBA RECORDS',
             sectionTitle: '水肺记录',
             sectionCount: stats.scuba.count,
+            logs: scubaLogs,
             emptyTitle: '还没有水肺记录',
             emptyDescLine1: '记录第一次水肺下潜，',
             emptyDescLine2: '把气瓶和潜点留在这里。',
@@ -192,6 +279,7 @@ Page({
             sectionKicker: 'FREEDIVE RECORDS',
             sectionTitle: '自由潜记录',
             sectionCount: stats.freedive.totalDives,
+            logs: freediveLogs,
             emptyTitle: '还没有自由潜记录',
             emptyDescLine1: '记录深度、次数与潜水时长，',
             emptyDescLine2: '看见自己每一次的进步。',
@@ -259,12 +347,26 @@ Page({
     var patch = Object.assign({}, view);
     delete patch.sectionsTime;
     delete patch.sectionsByLocation;
+    delete patch.logs;
     var sort =
       sortOverride ||
       (type === 'scuba' ? this.data.scubaSort : this.data.freediveSort) ||
       'time';
-    patch.sections =
-      sort === 'location' ? view.sectionsByLocation : view.sectionsTime;
+    var keyword = String(this.data.keyword || '').trim();
+    var logs = view.logs || [];
+    var filtered = filterLogs(logs, keyword);
+    if (keyword) {
+      patch.sections =
+        sort === 'location'
+          ? format.groupLogsByLocation(filtered)
+          : format.groupLogs(filtered);
+      patch.sectionCount = countDives(filtered);
+    } else {
+      patch.sections =
+        sort === 'location' ? view.sectionsByLocation : view.sectionsTime;
+    }
+    patch.searchVisible = logs.length > 0 || Boolean(keyword);
+    patch.searchNoResult = Boolean(keyword) && filtered.length === 0;
     patch.sectionKicker =
       sort === 'location'
         ? 'DIVE SITES'
@@ -286,6 +388,9 @@ Page({
     var type = event.currentTarget.dataset.type;
     if (!type || type === this.data.activeType) {
       return;
+    }
+    if (this.data.keyword) {
+      this.setData({ keyword: '' });
     }
     this.applyView(type);
   },
@@ -310,6 +415,23 @@ Page({
 
   retry: function () {
     this.loadData(false);
+  },
+
+  onSearchInput: function (event) {
+    var value = event.detail.value || '';
+    if (value === this.data.keyword) {
+      return;
+    }
+    this.setData({ keyword: value });
+    this.applyView(this.data.activeType);
+  },
+
+  clearSearch: function () {
+    if (!this.data.keyword) {
+      return;
+    }
+    this.setData({ keyword: '' });
+    this.applyView(this.data.activeType);
   },
 
   goAdd: function () {

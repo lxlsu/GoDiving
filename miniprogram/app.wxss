@@ -3,6 +3,7 @@ page {
   color: #102a2e;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue",
     "Microsoft YaHei", Arial, sans-serif;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -48,6 +49,52 @@ button {
 
 .page-fade {
   animation: pageFade 360ms ease both;
+}
+
+.button-hover {
+  opacity: 0.82;
+}
+
+.fab {
+  position: fixed;
+  left: 50%;
+  bottom: calc(34rpx + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  height: 100rpx;
+  padding: 0 38rpx 0 22rpx;
+  border: 1rpx solid rgba(221, 190, 132, 0.4);
+  border-radius: 999rpx;
+  background: #0a3e4b;
+  box-shadow: 0 18rpx 44rpx rgba(3, 38, 45, 0.28);
+  transform: translateX(-50%);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.fab-hover {
+  opacity: 0.88;
+  transform: translateX(-50%) scale(0.97);
+}
+
+.fab-plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52rpx;
+  height: 52rpx;
+  margin-right: 14rpx;
+  border-radius: 50%;
+  background: #e3c58d;
+  font-size: 36rpx;
+  line-height: 1;
+  color: #0a3e4b;
+}
+
+.fab-text {
+  font-size: 28rpx;
+  letter-spacing: 1rpx;
+  color: #fbf0d9;
 }
 
 @keyframes pageFade {

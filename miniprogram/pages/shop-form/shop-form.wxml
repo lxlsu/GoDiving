@@ -15,7 +15,7 @@
     <view class="missing-mark">!</view>
     <text class="missing-title">还没有潜水档案</text>
     <text class="missing-desc">先维护一份潜水员信息，之后所有潜店表格都可以从这里自动匹配。</text>
-    <button class="primary-button" bindtap="goProfile">去填写潜水档案</button>
+    <button class="primary-button" hover-class="button-hover" bindtap="goProfile">去填写潜水档案</button>
   </view>
 
   <block wx:else>
@@ -29,7 +29,7 @@
         value="{{formText}}"
         maxlength="8000"
         auto-height
-        placeholder="例如：&#10;护照姓名：&#10;拼音：&#10;酒店-房间号：&#10;身高：&#10;体重：&#10;是否近视：&#10;脚尺码：&#10;配重重量：&#10;潜水员等级：&#10;潜水瓶数：&#10;上次潜水日期：&#10;上次潜水地点："
+        placeholder="例如：&#10;护照姓名：&#10;拼音：&#10;身高：&#10;体重：&#10;是否近视：&#10;脚尺码：&#10;配重重量：&#10;潜水员等级：&#10;潜水瓶数：&#10;上次潜水日期：&#10;上次潜水地点："
         placeholder-class="form-placeholder"
         bindinput="onFormInput"
       ></textarea>
@@ -45,7 +45,6 @@
 
       <button class="parse-button" hover-class="parse-button-hover" bindtap="parseForm">
         <text>{{parsing ? '正在识别…' : '识别并匹配档案'}}</text>
-        <text class="parse-arrow">→</text>
       </button>
     </view>
 

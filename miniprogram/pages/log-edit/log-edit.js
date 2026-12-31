@@ -22,6 +22,19 @@ function cloudErrorMessage(error, fallback) {
   return raw;
 }
 
+function noteLogIdChange(oldId, newId) {
+  if (!oldId || !newId || oldId === newId) {
+    return;
+  }
+  try {
+    var app = getApp();
+    if (app && app.globalData) {
+      app.globalData.logIdMap = app.globalData.logIdMap || {};
+      app.globalData.logIdMap[oldId] = newId;
+    }
+  } catch (error) {}
+}
+
 function emptyDiveSite() {
   return {
     key:
@@ -83,6 +96,7 @@ Page({
     notes: '',
     notesLength: 0,
     storageMode: 'cloud',
+    originalStorageMode: '',
     saving: false,
     errors: {
       location: '',
@@ -111,6 +125,7 @@ Page({
       options && options.type === 'freedive' ? 'freedive' : 'scuba';
 
     this._id = id;
+    this._sourceLocalId = '';
     var mode = id
       ? id.indexOf('local_') === 0
         ? 'local'
@@ -119,6 +134,7 @@ Page({
     this._bottleManual = false;
     this.setData({
       storageMode: mode,
+      originalStorageMode: id ? mode : '',
       today: now.date,
       date: now.date,
       endDate: now.date,
@@ -142,11 +158,14 @@ Page({
   },
 
   onStorageModeChange: function (event) {
-    if (this.data.isEdit) {
+    if (this.data.saving || this._submitting) {
       return;
     }
     var mode =
       event.currentTarget.dataset.mode === 'local' ? 'local' : 'cloud';
+    if (mode === this.data.storageMode) {
+      return;
+    }
     this.setData({ storageMode: mode });
     storageMode.set('logs', mode);
   },
@@ -185,6 +204,7 @@ Page({
   },
 
   fillRecord: function (raw) {
+    this._sourceLocalId = raw.sourceLocalId || '';
     var item = format.normalizeLog(raw);
     var type = item.diveType;
     var isFreedive = type === 'freedive';
@@ -213,6 +233,8 @@ Page({
       diveType: type,
       isFreedive: isFreedive,
       storageMode:
+        this._id && this._id.indexOf('local_') === 0 ? 'local' : 'cloud',
+      originalStorageMode:
         this._id && this._id.indexOf('local_') === 0 ? 'local' : 'cloud',
       location: item.location || '',
       date: item.diveDate || this.data.today,
@@ -387,7 +409,7 @@ Page({
       }
       swipe.horizontal = true;
     }
-    var maxOffset = -72 * (this._rpx || 0.5);
+    var maxOffset = -88 * (this._rpx || 0.5);
     var offset = Math.max(
       maxOffset,
       Math.min(0, swipe.startOffset + dx)
@@ -403,7 +425,7 @@ Page({
     if (!swipe) {
       return;
     }
-    var maxOffset = -72 * (this._rpx || 0.5);
+    var maxOffset = -88 * (this._rpx || 0.5);
     var sites = this.data.diveSites.slice();
     var site = sites[swipe.index];
     if (!site) {
@@ -658,6 +680,51 @@ Page({
       return;
     }
 
+    var targetMode = this.data.storageMode;
+    var currentMode = this._id
+      ? this._id.indexOf('local_') === 0
+        ? 'local'
+        : 'cloud'
+      : '';
+    if (this.data.isEdit && currentMode && targetMode !== currentMode) {
+      if (this._confirmingStorageSave) {
+        return;
+      }
+      this._confirmingStorageSave = true;
+      var toLocal = targetMode === 'local';
+      wx.showModal({
+        title: toLocal ? '改为本地保存？' : '改为云端保存？',
+        content: toLocal
+          ? '保存后会删除这条记录的云端版本，并改为只保存在本机。'
+          : '保存后会把记录上传到云数据库，并移除本机版本。',
+        confirmText: toLocal ? '保存到本地' : '上传到云端',
+        confirmColor: '#0B3D48',
+        success: function (res) {
+          if (res.confirm) {
+            self._saveNow();
+          }
+        },
+        complete: function () {
+          self._confirmingStorageSave = false;
+        }
+      });
+      return;
+    }
+    this._saveNow();
+  },
+
+  _saveNow: function () {
+    var self = this;
+    if (this.data.saving || this._submitting) {
+      return;
+    }
+
+    var firstError = this.validate();
+    if (firstError) {
+      wx.showToast({ title: firstError, icon: 'none' });
+      return;
+    }
+
     this._submitting = true;
     this.setData({ saving: true });
 
@@ -708,11 +775,11 @@ Page({
       notes: this.data.notes.trim()
     };
 
-    function onSaved() {
+    function onSaved(message) {
       getApp().globalData.logsDirty = true;
       getApp().globalData.lastDiveType = payload.diveType;
       wx.showToast({
-        title: self.data.isEdit ? '已更新' : '已记录',
+        title: message || (self.data.isEdit ? '已更新' : '已记录'),
         icon: 'success',
         duration: 900
       });
@@ -725,10 +792,15 @@ Page({
       }, 520);
     }
 
-    if (this.data.storageMode === 'local') {
+    var targetMode = this.data.storageMode;
+    var currentId = this._id || '';
+    var currentIsLocal = currentId.indexOf('local_') === 0;
+
+    if (targetMode === 'local') {
+      var fromCloud = this.data.isEdit && currentId && !currentIsLocal;
       var localSaved;
-      if (this.data.isEdit && this._id.indexOf('local_') === 0) {
-        localSaved = localStore.update('logs', this._id, payload);
+      if (this.data.isEdit && currentIsLocal) {
+        localSaved = localStore.update('logs', currentId, payload);
       } else {
         localSaved = localStore.add('logs', payload);
       }
@@ -743,6 +815,37 @@ Page({
         });
         return;
       }
+
+      if (fromCloud) {
+        var newLocalId = localSaved._id;
+        return wx.cloud
+          .database()
+          .collection(config.logsCollection)
+          .doc(currentId)
+          .remove()
+          .then(function () {
+            if (self._sourceLocalId) {
+              localStore.remove('logs', self._sourceLocalId);
+              self._sourceLocalId = '';
+            }
+            noteLogIdChange(currentId, newLocalId);
+            self._id = newLocalId;
+            onSaved('已转为本地保存');
+          })
+          .catch(function (error) {
+            localStore.remove('logs', newLocalId);
+            self._submitting = false;
+            self.setData({ saving: false });
+            wx.showModal({
+              title: '保存失败',
+              content: cloudErrorMessage(error, '请稍后重试'),
+              showCancel: false,
+              confirmColor: '#0B3D48'
+            });
+          });
+        return;
+      }
+
       onSaved();
       return;
     }
@@ -750,16 +853,35 @@ Page({
     var database = wx.cloud.database();
     var collection = database.collection(config.logsCollection);
     payload.updatedAt = database.serverDate();
+    var fromLocal = this.data.isEdit && currentId && currentIsLocal;
     var action;
-    if (this.data.isEdit) {
-      action = collection.doc(this._id).update({ data: payload });
+    if (this.data.isEdit && currentId && !currentIsLocal) {
+      action = collection.doc(currentId).update({ data: payload });
     } else {
       payload.createdAt = database.serverDate();
+      if (fromLocal) {
+        payload.sourceLocalId = currentId;
+      }
       action = collection.add({ data: payload });
     }
 
-    action
-      .then(onSaved)
+    return action
+      .then(function (res) {
+        if (fromLocal) {
+          var oldLocalId = self._id;
+          var newCloudId = res && res._id;
+          if (!newCloudId) {
+            throw new Error('云端未返回记录 ID');
+          }
+          localStore.remove('logs', oldLocalId);
+          self._sourceLocalId = oldLocalId;
+          noteLogIdChange(oldLocalId, newCloudId);
+          self._id = newCloudId;
+          onSaved('已转为云端保存');
+          return;
+        }
+        onSaved();
+      })
       .catch(function (error) {
         self._submitting = false;
         self.setData({ saving: false });

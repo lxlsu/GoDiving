@@ -321,6 +321,7 @@ function groupLogsByLocation(items) {
         key: key,
         title: title,
         count: 0,
+        diveCount: 0,
         latestDate: '',
         latestLabel: '',
         items: []
@@ -334,6 +335,7 @@ function groupLogsByLocation(items) {
     }
     index[key].items.push(log);
     index[key].count += 1;
+    index[key].diveCount += Number(log.diveCount) || 1;
   });
 
   groups.forEach(function (group) {

@@ -20,6 +20,7 @@ App({
   globalData: {
     appName: '潜水日志',
     logsDirty: false,
-    lastDiveType: ''
+    lastDiveType: '',
+    logIdMap: {}
   }
 });

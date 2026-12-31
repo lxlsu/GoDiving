@@ -36,7 +36,17 @@ function fetchTotalBottles() {
       return [];
     })
     .then(function (items) {
-      var all = (items || []).concat(localStore.list('logs'));
+      var cloudList = items || [];
+      var cloudSourceIds = {};
+      cloudList.forEach(function (item) {
+        if (item && item.sourceLocalId) {
+          cloudSourceIds[item.sourceLocalId] = true;
+        }
+      });
+      var localList = localStore.list('logs').filter(function (item) {
+        return !(item && item._id && cloudSourceIds[item._id]);
+      });
+      var all = cloudList.concat(localList);
       var logs = all.map(format.normalizeLog);
       return statsUtil.computeDiveStats(logs).scuba.totalBottles;
     });
@@ -193,6 +203,23 @@ function hasRentalItems(meta) {
   });
 }
 
+function summarizeEquipment(meta) {
+  var owned = 0;
+  var rental = 0;
+  EQUIPMENT_FIELDS.forEach(function (field) {
+    var item = meta && meta[field.key];
+    if (!item || !item.configured) {
+      return;
+    }
+    if (item.owned) {
+      owned += 1;
+    } else {
+      rental += 1;
+    }
+  });
+  return { owned: owned, rental: rental };
+}
+
 Page({
   data: {
     loading: true,
@@ -201,11 +228,10 @@ Page({
     equipmentFields: EQUIPMENT_FIELDS,
     equipment: emptyEquipment(),
     equipmentMeta: emptyEquipmentMeta(),
+    equipmentSummary: { owned: 0, rental: 0 },
     customFields: [],
     passportName: '',
     pinyin: '',
-    hotel: '',
-    roomNumber: '',
     heightCm: '',
     weightKg: '',
     isMyopic: false,
@@ -217,10 +243,9 @@ Page({
     diveBottles: '',
     lastDiveDate: '',
     lastDiveLocation: '',
-    flightInfo: '',
-    itinerary: '',
     today: '',
     saving: false,
+    manualSaving: false,
     exporting: false,
     autoSaveStatus: '',
     lastSavedLabel: '',
@@ -324,8 +349,6 @@ Page({
           : 'cloud',
       passportName: profile.passportName || '',
       pinyin: profile.pinyin || '',
-      hotel: profile.hotel || '',
-      roomNumber: profile.roomNumber || '',
       heightCm:
         profile.heightCm !== undefined ? String(profile.heightCm) : '',
       weightKg:
@@ -343,10 +366,9 @@ Page({
       diveBottles: savedBottles > 0 ? String(savedBottles) : '',
       lastDiveDate: profile.lastDiveDate || '',
       lastDiveLocation: profile.lastDiveLocation || '',
-      flightInfo: profile.flightInfo || '',
-      itinerary: profile.itinerary || '',
       equipment: equipment,
       equipmentMeta: equipmentMeta,
+      equipmentSummary: summarizeEquipment(equipmentMeta),
       customFields: Array.isArray(profile.customFields)
         ? profile.customFields.map(function (field) {
             return {
@@ -436,7 +458,10 @@ Page({
       carry: owned ? Boolean(equipmentMeta[key].carry) : false,
       configured: true
     });
-    this.setData({ equipmentMeta: equipmentMeta });
+    this.setData({
+      equipmentMeta: equipmentMeta,
+      equipmentSummary: summarizeEquipment(equipmentMeta)
+    });
     this.scheduleAutoSave();
   },
 
@@ -451,7 +476,10 @@ Page({
         carry: false,
         configured: true
       });
-      this.setData({ equipmentMeta: equipmentMeta });
+      this.setData({
+        equipmentMeta: equipmentMeta,
+        equipmentSummary: summarizeEquipment(equipmentMeta)
+      });
       wx.showToast({ title: '无装备不能携带', icon: 'none' });
       return;
     }
@@ -459,7 +487,10 @@ Page({
       carry: Boolean(event.detail.value),
       configured: true
     });
-    this.setData({ equipmentMeta: equipmentMeta });
+    this.setData({
+      equipmentMeta: equipmentMeta,
+      equipmentSummary: summarizeEquipment(equipmentMeta)
+    });
     this.scheduleAutoSave();
   },
 
@@ -526,6 +557,10 @@ Page({
     if (this._saving) {
       if (silent) {
         this._pendingSave = true;
+      } else {
+        // 自动保存进行中用户又点了保存，补一次手动保存，避免按钮点了没反应。
+        this._pendingSave = true;
+        this._pendingManualSave = true;
       }
       if (onSuccess) {
         this._pendingAfterSave = onSuccess;
@@ -540,7 +575,10 @@ Page({
 
     this._saving = true;
     this.setData({
+      // saving 用于内部并发控制；manualSaving 只给底部按钮用，
+      // 自动保存不改变按钮，避免按钮文字和禁用状态反复闪烁。
       saving: true,
+      manualSaving: !silent,
       autoSaveStatus: 'saving'
     });
     var equipment = {};
@@ -574,8 +612,6 @@ Page({
     var payload = {
       passportName: this.data.passportName.trim(),
       pinyin: this.data.pinyin.trim(),
-      hotel: this.data.hotel.trim(),
-      roomNumber: this.data.roomNumber.trim(),
       heightCm: numberValue(this.data.heightCm),
       weightKg: numberValue(this.data.weightKg),
       isMyopic: this.data.isMyopic,
@@ -589,8 +625,6 @@ Page({
       diveBottles: numberValue(this.data.diveBottles),
       lastDiveDate: this.data.lastDiveDate,
       lastDiveLocation: this.data.lastDiveLocation.trim(),
-      flightInfo: this.data.flightInfo.trim(),
-      itinerary: this.data.itinerary.trim(),
       rentalNeeded: hasRentalItems(equipmentMeta),
       rentalEquipment: rentalEquipmentSummary(equipment, equipmentMeta),
       equipment: equipment,
@@ -604,6 +638,7 @@ Page({
         this._saving = false;
         this.setData({
           saving: false,
+          manualSaving: false,
           autoSaveStatus: 'error'
         });
         if (!silent) {
@@ -623,6 +658,7 @@ Page({
       this.setData({
         profileId: savedProfile._id,
         saving: false,
+        manualSaving: false,
         loadError: '',
         autoSaveStatus: 'saved',
         lastSavedLabel: currentTimeLabel()
@@ -632,6 +668,17 @@ Page({
       }
       var localCallback = this._pendingAfterSave;
       this._pendingAfterSave = null;
+      if (this._pendingSave) {
+        this._pendingSave = false;
+        this._dirty = true;
+        if (localCallback) {
+          this._pendingAfterSave = localCallback;
+        }
+        var localManual = this._pendingManualSave;
+        this._pendingManualSave = false;
+        this.save({ silent: !localManual });
+        return;
+      }
       if (localCallback) {
         localCallback();
       }
@@ -659,6 +706,7 @@ Page({
         self._saving = false;
         self.setData({
           saving: false,
+          manualSaving: false,
           loadError: '',
           autoSaveStatus: 'saved',
           lastSavedLabel: currentTimeLabel()
@@ -677,7 +725,9 @@ Page({
           if (callback) {
             self._pendingAfterSave = callback;
           }
-          self.save({ silent: true });
+          var pendingManual = self._pendingManualSave;
+          self._pendingManualSave = false;
+          self.save({ silent: !pendingManual });
         } else {
           self._dirty = false;
           if (callback) {
@@ -690,6 +740,7 @@ Page({
         self._pendingAfterSave = null;
         self.setData({
           saving: false,
+          manualSaving: false,
           autoSaveStatus: 'error'
         });
         if (!silent) {
@@ -723,10 +774,6 @@ Page({
       '【潜水员信息】',
       '护照姓名：' + emptyValue(this.data.passportName),
       '拼音：' + emptyValue(this.data.pinyin),
-      '酒店-房间号：' +
-        ([this.data.hotel, this.data.roomNumber]
-          .filter(Boolean)
-          .join(' - ') || '—'),
       '身高：' + (this.data.heightCm ? this.data.heightCm + ' cm' : '—'),
       '体重：' + (this.data.weightKg ? this.data.weightKg + ' kg' : '—'),
       '近视：' + myopia,
@@ -738,8 +785,6 @@ Page({
       '潜水瓶数：' + (this.data.diveBottles || '—'),
       '上次潜水日期：' + emptyValue(this.data.lastDiveDate),
       '上次潜水地点：' + emptyValue(this.data.lastDiveLocation),
-      '航班信息：' + emptyValue(this.data.flightInfo),
-      '行程项目：' + emptyValue(this.data.itinerary),
       '需要租用装备：' + (rentalNeeded ? 'Yes' : 'No'),
       '租赁装备：' + rentalNames,
       '已有装备：' + (ownedEquipmentNames || '无')
@@ -774,8 +819,6 @@ Page({
       [
         this.data.passportName,
         this.data.pinyin,
-        this.data.hotel,
-        this.data.roomNumber,
         this.data.heightCm,
         this.data.weightKg,
         this.data.myopiaDegree,
@@ -786,8 +829,6 @@ Page({
         this.data.certificationNumber,
         this.data.lastDiveDate,
         this.data.lastDiveLocation,
-        this.data.flightInfo,
-        this.data.itinerary,
         hasRentalItems(this.data.equipmentMeta)
       ].some(Boolean) ||
       Object.keys(this.data.equipment).some(function (key) {

@@ -5,7 +5,26 @@
 }
 
 .plans-hero {
+  position: relative;
   padding: 0 4rpx 34rpx;
+}
+
+.plans-export-link {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 68rpx;
+  padding: 0 24rpx;
+  border: 1rpx solid rgba(11, 86, 97, 0.24);
+  border-radius: 999rpx;
+  background: #fbf7ed;
+  font-size: 22rpx;
+  color: #285957;
+  white-space: nowrap;
+  transition: background 140ms ease;
 }
 
 .hero-line {
@@ -17,7 +36,7 @@
 
 .plans-kicker {
   display: block;
-  font-size: 18rpx;
+  font-size: 24rpx;
   letter-spacing: 5rpx;
   color: #987f56;
 }
@@ -35,7 +54,7 @@
 .plans-sub {
   display: block;
   margin-top: 14rpx;
-  font-size: 23rpx;
+  font-size: 26rpx;
   line-height: 1.7;
   color: #6d817a;
 }
@@ -45,8 +64,8 @@
   flex-direction: column;
   align-items: center;
   padding: 80rpx 0;
-  font-size: 22rpx;
-  color: #8b9d96;
+  font-size: 26rpx;
+  color: #566b63;
 }
 
 .loading-ring {
@@ -77,13 +96,13 @@
 
 .load-error-title {
   font-family: "Songti SC", Georgia, serif;
-  font-size: 30rpx;
+  font-size: 32rpx;
   color: #7f4e3f;
 }
 
 .load-error-desc {
   margin-top: 12rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   line-height: 1.6;
   text-align: center;
   color: #a17c6f;
@@ -94,8 +113,63 @@
   padding: 14rpx 34rpx;
   border: 1rpx solid rgba(127, 78, 63, 0.24);
   border-radius: 999rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   color: #7f4e3f;
+}
+
+.local-plans-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+  padding: 16rpx 18rpx;
+  border: 1rpx solid rgba(189, 150, 88, 0.28);
+  border-radius: 18rpx;
+  background: #f7f0e0;
+}
+
+.local-plans-copy {
+  flex: 1;
+  min-width: 0;
+  padding-right: 14rpx;
+}
+
+.local-plans-title {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #3e5652;
+}
+
+.local-plans-desc {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  line-height: 1.5;
+  color: #687a72;
+}
+
+.local-plans-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-height: 60rpx;
+  padding: 0 20rpx;
+  border-radius: 999rpx;
+  background: #073b4c;
+  font-size: 22rpx;
+  color: #fbf0d9;
+  white-space: nowrap;
+  transition: opacity 140ms ease;
+}
+
+.local-plans-upload-hover {
+  opacity: 0.84;
+}
+
+.local-plans-upload-busy {
+  opacity: 0.6;
 }
 
 .plan-list {
@@ -135,7 +209,7 @@
   max-width: 360rpx;
   overflow: hidden;
   font-family: "Songti SC", Georgia, serif;
-  font-size: 35rpx;
+  font-size: 36rpx;
   font-weight: 700;
   color: #1e4447;
   text-overflow: ellipsis;
@@ -147,7 +221,7 @@
   padding: 4rpx 10rpx;
   border-radius: 999rpx;
   background: #e7e0ce;
-  font-size: 14rpx;
+  font-size: 22rpx;
   color: #7a6a4a;
 }
 
@@ -156,7 +230,7 @@
   margin-left: 10rpx;
   padding: 4rpx 12rpx;
   border-radius: 999rpx;
-  font-size: 15rpx;
+  font-size: 22rpx;
 }
 
 .plan-next-badge {
@@ -172,8 +246,33 @@
 .plan-cost {
   margin-left: 16rpx;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 27rpx;
+  font-size: 30rpx;
   color: #9a7d4c;
+}
+
+.plan-next-countdown {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14rpx;
+  padding: 10rpx 16rpx;
+  border-radius: 12rpx;
+  background: #f5eedf;
+}
+
+.plan-next-countdown-label {
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+  color: #6d817a;
+}
+
+.plan-next-countdown-value {
+  margin-left: 12rpx;
+  font-family: "Songti SC", Georgia, serif;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #8a6d3b;
+  white-space: nowrap;
 }
 
 .plan-meta-row {
@@ -184,14 +283,14 @@
 
 .plan-date {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 21rpx;
+  font-size: 26rpx;
   color: #4f716c;
 }
 
 .plan-shop {
   margin-left: 14rpx;
   overflow: hidden;
-  font-size: 23rpx;
+  font-size: 26rpx;
   font-weight: 600;
   color: #6f8880;
   text-overflow: ellipsis;
@@ -200,31 +299,24 @@
 
 .plan-flight-list {
   margin-top: 12rpx;
-  padding: 10rpx 12rpx;
+  padding: 12rpx 14rpx;
   border-radius: 12rpx;
   background: #f5f1e6;
 }
 
 .plan-flight-row {
-  padding: 7rpx 0;
+  padding: 10rpx 0;
   border-bottom: 1rpx solid rgba(16, 42, 46, 0.06);
-  color: #55706a;
 }
 
 .plan-flight-row:last-child {
   border-bottom: 0;
 }
 
-.plan-flight-top {
+.plan-flight-carrier {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-}
-
-.plan-flight-bottom {
-  display: flex;
-  align-items: center;
-  margin-top: 3rpx;
 }
 
 .plan-flight-no {
@@ -232,55 +324,106 @@
   min-width: 0;
   overflow: hidden;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 20rpx;
+  font-size: 26rpx;
+  font-weight: 600;
   color: #2f5555;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.plan-flight-route {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-size: 18rpx;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.plan-flight-time {
-  flex: 0 0 170rpx;
-  margin-left: 8rpx;
-  overflow: hidden;
-  font-size: 17rpx;
-  color: #7d8f87;
-  text-align: right;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.plan-flight-arrival {
-  flex: 0 0 170rpx;
-  margin-left: 8rpx;
-  overflow: hidden;
-  font-size: 17rpx;
-  color: #7d8f87;
-  text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .plan-flight-duration {
   flex: 0 0 auto;
-  margin-left: 12rpx;
-  font-size: 19rpx;
+  margin-left: 10rpx;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24rpx;
   color: #9a7d4c;
+}
+
+.plan-flight-leg {
+  display: flex;
+  align-items: center;
+  margin-top: 8rpx;
+}
+
+.plan-flight-point {
+  flex: 0 0 168rpx;
+  min-width: 0;
+}
+
+.plan-flight-point-end {
   text-align: right;
+}
+
+.plan-flight-clock {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #1e4447;
+}
+
+.plan-flight-day {
+  display: block;
+  margin-top: 2rpx;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22rpx;
+  color: #566b63;
+}
+
+.plan-flight-place {
+  display: block;
+  margin-top: 4rpx;
+  overflow: hidden;
+  font-size: 22rpx;
+  color: #5f7a71;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-flight-axis {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  margin: 0 10rpx;
+}
+
+.plan-flight-line {
+  flex: 1;
+  min-width: 0;
+  height: 0;
+  border-top: 1rpx dashed rgba(11, 86, 97, 0.4);
+}
+
+.plan-flight-arrowhead {
+  flex: 0 0 auto;
+  width: 0;
+  height: 0;
+  margin-left: -1rpx;
+  border-top: 5rpx solid transparent;
+  border-bottom: 5rpx solid transparent;
+  border-left: 9rpx solid #a9b8b1;
+}
+
+.plan-flight-daytag {
+  position: absolute;
+  top: -34rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1rpx 8rpx;
+  border-radius: 999rpx;
+  background: #ece7da;
+  font-size: 22rpx;
+  color: #8a7a59;
+  white-space: nowrap;
 }
 
 .plan-task-summary {
   margin-top: 10rpx;
-  font-size: 17rpx;
-  color: #7f9088;
+  font-size: 22rpx;
+  color: #4f645c;
 }
 
 .plan-costs {
@@ -289,12 +432,35 @@
   margin-top: 14rpx;
 }
 
+.plan-detail-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64rpx;
+  margin-top: 12rpx;
+  padding: 10rpx 0 0;
+  border-top: 1rpx dashed rgba(16, 42, 46, 0.12);
+  font-size: 22rpx;
+  color: #2f5a57;
+  transition: opacity 140ms ease;
+}
+
+.plan-detail-toggle-hover {
+  opacity: 0.68;
+}
+
+.plan-detail-caret {
+  margin-left: 8rpx;
+  font-size: 24rpx;
+  line-height: 1;
+}
+
 .plan-cost-chip {
   margin: 0 8rpx 6rpx 0;
   padding: 5rpx 10rpx;
   border-radius: 8rpx;
   background: #f2eee3;
-  font-size: 16rpx;
+  font-size: 22rpx;
   color: #8a7a60;
 }
 
@@ -315,23 +481,23 @@
   margin-bottom: 18rpx;
   border: 1rpx solid rgba(11, 86, 97, 0.22);
   border-radius: 50%;
-  font-size: 34rpx;
+  font-size: 36rpx;
   line-height: 64rpx;
   color: #63857e;
 }
 
 .empty-title {
   font-family: "Songti SC", Georgia, serif;
-  font-size: 32rpx;
+  font-size: 34rpx;
   font-weight: 600;
   color: #2b5051;
 }
 
 .empty-desc {
   margin-top: 12rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   line-height: 1.7;
-  color: #8d9e96;
+  color: #566b63;
 }
 
 .plan-select-box {
@@ -343,13 +509,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40rpx;
-  height: 40rpx;
+  width: 48rpx;
+  height: 48rpx;
   box-sizing: border-box;
   border: 2rpx solid #b8c2ba;
   border-radius: 50%;
   background: #fbf8ef;
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #fbf0d9;
 }
 
@@ -359,17 +525,23 @@
 }
 
 .selection-bar {
-  margin-top: 26rpx;
-  padding: 20rpx;
-  border: 1rpx solid rgba(11, 86, 97, 0.2);
-  border-radius: 20rpx;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  padding: 20rpx 24rpx calc(20rpx + env(safe-area-inset-bottom));
+  border-top: 1rpx solid rgba(11, 86, 97, 0.16);
   background: #f0eadb;
+  box-shadow: 0 -12rpx 34rpx rgba(5, 47, 58, 0.08);
 }
 
 .selection-count {
-  display: block;
-  margin-bottom: 14rpx;
-  font-size: 22rpx;
+  flex: 0 0 auto;
+  margin-right: 16rpx;
+  font-size: 24rpx;
   font-weight: 600;
   color: #234a4c;
   white-space: nowrap;
@@ -377,7 +549,9 @@
 
 .selection-actions {
   display: flex;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
+  width: auto;
 }
 
 .selection-cancel,
@@ -385,10 +559,10 @@
   flex: 1;
   min-width: 0;
   width: 0;
-  height: 76rpx;
+  height: 88rpx;
   padding: 0;
   border-radius: 999rpx;
-  font-size: 21rpx;
+  font-size: 26rpx;
 }
 
 .selection-cancel {
@@ -408,59 +582,140 @@
   opacity: 0.45;
 }
 
-.plans-actions {
-  margin-top: 26rpx;
-}
-
-.export-plans-button {
-  width: 100%;
-  height: 80rpx;
-  margin-bottom: 14rpx;
-  border: 1rpx solid rgba(11, 61, 72, 0.24);
-  border-radius: 18rpx;
-  background: #f8f4e9;
-  font-size: 22rpx;
-  color: #285957;
-}
-
-.export-plans-button::after {
-  border: 0;
-}
-
 .export-plans-hover {
   background: #f1ebdd;
 }
 
-.add-plan-button {
+.plans-bottom-space {
+  height: calc(200rpx + env(safe-area-inset-bottom));
+}
+
+.export-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 750px;
+}
+
+.export-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(5, 31, 38, 0.55);
+}
+
+.export-panel {
+  width: 100%;
+  padding: 28rpx 28rpx calc(28rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  border-radius: 28rpx 28rpx 0 0;
+  background: #fbf7ed;
+}
+
+.export-panel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
-  height: 92rpx;
-  padding: 0 30rpx;
-  border-radius: 18rpx;
-  background: #0b3d48;
+}
+
+.export-panel-title {
   font-family: "Songti SC", Georgia, serif;
-  font-size: 26rpx;
+  font-size: 34rpx;
   font-weight: 600;
-  letter-spacing: 2rpx;
-  color: #f7ead2;
-  box-shadow: 0 16rpx 34rpx rgba(7, 51, 60, 0.16);
+  color: #234a4c;
 }
 
-.add-plan-button::after {
-  border: 0;
+.export-panel-close {
+  width: 64rpx;
+  height: 64rpx;
+  font-size: 38rpx;
+  line-height: 56rpx;
+  text-align: center;
+  color: #889b93;
 }
 
-.add-plan-hover {
-  opacity: 0.9;
+.export-panel-sub {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #566b63;
 }
 
-.add-plan-arrow {
-  font-family: Georgia, serif;
-  font-size: 32rpx;
+.export-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16rpx;
+  padding: 22rpx;
+  border: 1rpx solid rgba(11, 86, 97, 0.16);
+  border-radius: 18rpx;
+  background: #f2ecdd;
 }
 
-.plans-bottom-space {
-  height: calc(48rpx + env(safe-area-inset-bottom));
+.export-option-main {
+  min-width: 0;
+}
+
+.export-option-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1e4447;
+}
+
+.export-option-desc {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #6f8880;
+}
+
+.export-option-arrow {
+  margin-left: 12rpx;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28rpx;
+  color: #5f726b;
+}
+
+.plan-day-list {
+  margin-top: 12rpx;
+  padding: 10rpx 14rpx;
+  border-radius: 12rpx;
+  background: #f7f2e6;
+}
+
+.plan-day-row {
+  display: flex;
+  align-items: baseline;
+  padding: 10rpx 0;
+  border-bottom: 1rpx solid rgba(16, 42, 46, 0.06);
+}
+
+.plan-day-row:last-child {
+  border-bottom: 0;
+}
+
+.plan-day-label {
+  flex: 0 0 144rpx;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #8a7a59;
+  white-space: nowrap;
+}
+
+.plan-day-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 24rpx;
+  color: #55706a;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

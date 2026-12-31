@@ -1,6 +1,8 @@
 var config = require('../../config');
 var localStore = require('../../utils/local-store');
 var storageMode = require('../../utils/storage-mode');
+var plansUtil = require('../../utils/plans');
+var tripExport = require('../../utils/trip-export');
 
 function pad(value) {
   return value < 10 ? '0' + value : String(value);
@@ -682,12 +684,51 @@ function emptyBooking() {
   };
 }
 
-function emptyTodo() {
+function emptyItinerary() {
   return {
-    key: itemKey('todo'),
+    key: itemKey('day'),
+    date: '',
+    endDate: '',
     text: '',
-    done: false
+    done: false,
+    swipeOffset: 0
   };
+}
+
+function shortDayLabel(value) {
+  if (!value) {
+    return '';
+  }
+  var parts = String(value).split('-');
+  if (parts.length < 3) {
+    return String(value);
+  }
+  return Number(parts[1]) + '.' + Number(parts[2]);
+}
+
+function decorateItinerary(list) {
+  return (list || []).map(function (item) {
+    var date = item.date || '';
+    var endDate = item.endDate || '';
+    // 只填了一边时，另一边自动补齐。
+    if (date && !endDate) {
+      endDate = date;
+    } else if (endDate && !date) {
+      date = endDate;
+    }
+    // 不允许时间回流。
+    if (date && endDate && endDate < date) {
+      endDate = date;
+    }
+    return Object.assign({}, item, {
+      date: date,
+      endDate: endDate,
+      dateLabel: shortDayLabel(date),
+      endLabel: shortDayLabel(endDate),
+      singleDay: Boolean(date && endDate && date === endDate),
+      swipeOffset: item.swipeOffset || 0
+    });
+  });
 }
 
 function normalizeFlight(flight) {
@@ -748,12 +789,157 @@ function emptyFlight() {
   };
 }
 
+function round2(value) {
+  return Math.round(value * 100) / 100;
+}
+
+/**
+ * 支持在金额里写算式，例如 350*2、120+80、(350+120)*2。
+ * 只允许数字、小数点、+-* / 和括号，不使用 eval。
+ */
+function parseAmountExpression(source) {
+  var text = String(source === undefined || source === null ? '' : source)
+    .replace(/[×xX*]/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/[，,]/g, '')
+    .replace(/\s+/g, '');
+
+  if (!text) {
+    return { value: null, valid: true, isExpression: false };
+  }
+  if (!/^[0-9.+\-*/()]+$/.test(text)) {
+    return { value: null, valid: false, isExpression: false };
+  }
+
+  var pos = 0;
+  var failed = false;
+
+  function parseSum() {
+    var value = parseProduct();
+    while (!failed && pos < text.length) {
+      var op = text.charAt(pos);
+      if (op !== '+' && op !== '-') {
+        break;
+      }
+      pos += 1;
+      var right = parseProduct();
+      value = op === '+' ? value + right : value - right;
+    }
+    return value;
+  }
+
+  function parseProduct() {
+    var value = parseUnary();
+    while (!failed && pos < text.length) {
+      var op = text.charAt(pos);
+      if (op !== '*' && op !== '/') {
+        break;
+      }
+      pos += 1;
+      var right = parseUnary();
+      if (op === '/') {
+        if (right === 0) {
+          failed = true;
+          return 0;
+        }
+        value = value / right;
+      } else {
+        value = value * right;
+      }
+    }
+    return value;
+  }
+
+  function parseUnary() {
+    var ch = text.charAt(pos);
+    if (ch === '+') {
+      pos += 1;
+      return parseUnary();
+    }
+    if (ch === '-') {
+      pos += 1;
+      return -parseUnary();
+    }
+    return parseAtom();
+  }
+
+  function parseAtom() {
+    var ch = text.charAt(pos);
+    if (ch === '(') {
+      pos += 1;
+      var inner = parseSum();
+      if (text.charAt(pos) !== ')') {
+        failed = true;
+        return 0;
+      }
+      pos += 1;
+      return inner;
+    }
+    var start = pos;
+    while (pos < text.length && /[0-9.]/.test(text.charAt(pos))) {
+      pos += 1;
+    }
+    if (start === pos) {
+      failed = true;
+      return 0;
+    }
+    var number = Number(text.slice(start, pos));
+    if (!isFinite(number)) {
+      failed = true;
+      return 0;
+    }
+    return number;
+  }
+
+  var result = parseSum();
+  if (failed || pos !== text.length || !isFinite(result)) {
+    return { value: null, valid: false, isExpression: true };
+  }
+  return {
+    value: round2(result),
+    valid: true,
+    isExpression: /[+\-*/()]/.test(text.slice(1)),
+    expression: source
+  };
+}
+
+function costValue(cost) {
+  if (!cost) {
+    return 0;
+  }
+  if (typeof cost.amountValue === 'number') {
+    return cost.amountValue;
+  }
+  var parsed = parseAmountExpression(
+    cost.amountExpr || cost.amount
+  );
+  return parsed.valid && parsed.value !== null ? parsed.value : 0;
+}
+
 function totalOf(costs) {
   var total = 0;
   (costs || []).forEach(function (cost) {
-    total += Number(cost.amount) || 0;
+    total += costValue(cost);
   });
-  return Math.round(total * 100) / 100;
+  return round2(total);
+}
+
+function decorateCost(cost) {
+  var raw =
+    cost.amount === undefined || cost.amount === null
+      ? ''
+      : String(cost.amount);
+  var parsed = parseAmountExpression(raw);
+  return {
+    key: cost.key || costKey(),
+    name: cost.name || '',
+    amount: raw,
+    amountValue: parsed.value === null ? null : parsed.value,
+    amountValid: parsed.valid,
+    amountIsExpression: Boolean(parsed.valid && parsed.value !== null && /[+\-*/()]/.test(raw.replace(/[×xX]/g, '*').replace(/[÷]/g, '/'))),
+    amountExpr: parsed.valid && /[+\-*/()]/.test(raw.replace(/[×xX]/g, '*').replace(/[÷]/g, '/')) ? raw : '',
+    swipeOffset: 0
+  };
 }
 
 Page({
@@ -785,16 +971,28 @@ Page({
     placeSideLabel: '出发地',
     placeSearch: '',
     flights: [emptyFlight()],
+    itinerary: decorateItinerary([emptyItinerary()]),
     bookings: [emptyBooking()],
-    todos: [emptyTodo()],
-    costs: [{ key: costKey(), name: '', amount: '' }],
+    costs: [decorateCost({ name: '', amount: '' })],
     totalCost: '0',
     today: '',
+    countdownLabel: '',
     saving: false,
+    manualSaving: false,
     deleting: false,
+    migrating: false,
     autoSaveStatus: '',
     lastSavedLabel: '',
-    storageMode: 'cloud'
+    storageMode: 'cloud',
+    exporting: false,
+    exportFormatVisible: false,
+    exportCanvasHeight: 800,
+    calcVisible: false,
+    calcIndex: -1,
+    calcTitle: '',
+    calcValue: '',
+    calcPreview: '',
+    calcError: false
   },
 
   onLoad: function (options) {
@@ -824,6 +1022,7 @@ Page({
       departTime: time,
       returnTime: time
     });
+    this.refreshCountdownLabel();
 
     wx.setNavigationBarTitle({
       title: id ? '编辑潜水计划' : '新建潜水计划'
@@ -835,13 +1034,197 @@ Page({
   },
 
   onStorageModeChange: function (event) {
-    if (this.data.planId) {
-      return;
-    }
     var mode =
       event.currentTarget.dataset.mode === 'local' ? 'local' : 'cloud';
-    this.setData({ storageMode: mode });
-    storageMode.set('plans', mode);
+    if (mode === this.data.storageMode) {
+      return;
+    }
+    if (!this._planId) {
+      this.setData({ storageMode: mode });
+      storageMode.set('plans', mode);
+      return;
+    }
+    if (this._migrating || this._saving) {
+      wx.showToast({ title: '正在保存，请稍候', icon: 'none' });
+      return;
+    }
+    var self = this;
+    var toLocal = mode === 'local';
+    wx.showModal({
+      title: toLocal ? '改为保存在本地？' : '改为保存到云端？',
+      content: toLocal
+        ? '当前云端记录会被删除，之后其他设备将无法看到这份计划。'
+        : '会把当前计划上传到云数据库，并移除本机副本。',
+      confirmText: toLocal ? '保存到本地' : '上传到云端',
+      confirmColor: '#0B3D48',
+      success: function (res) {
+        if (res.confirm) {
+          self.movePlanStorage(mode);
+        }
+      }
+    });
+  },
+
+  movePlanStorage: function (targetMode) {
+    var self = this;
+    if (this._migrating || this._saving) {
+      return;
+    }
+    if (!this._planId || targetMode === this.data.storageMode) {
+      return;
+    }
+    if (!this.data.destination.trim()) {
+      wx.showToast({ title: '请填写目的地', icon: 'none' });
+      return;
+    }
+    var error = this.validate();
+    if (error) {
+      wx.showToast({ title: error, icon: 'none' });
+      return;
+    }
+
+    if (this._autoSaveTimer) {
+      clearTimeout(this._autoSaveTimer);
+      this._autoSaveTimer = null;
+    }
+
+    var currentId = this._planId;
+    var toLocal = targetMode === 'local';
+    var payload = this.buildPayload();
+    payload.flights.forEach(function (flight) {
+      saveFlightNoHistory(flight.flightNo);
+    });
+
+    this._migrating = true;
+    this._saving = true;
+    this.setData({
+      migrating: true,
+      saving: true,
+      autoSaveStatus: 'saving'
+    });
+    wx.showLoading({
+      title: toLocal ? '保存到本地…' : '上传到云端…',
+      mask: true
+    });
+
+    var action;
+    try {
+      if (toLocal) {
+        var savedLocal = localStore.add('plans', payload);
+        if (!savedLocal || !savedLocal._id) {
+          throw new Error('本机存储空间不足，请清理后重试。');
+        }
+        var newLocalId = savedLocal._id;
+        action = wx.cloud
+          .database()
+          .collection(config.plansCollection)
+          .doc(currentId)
+          .remove()
+          .then(function () {
+            if (self._sourceLocalId) {
+              localStore.remove('plans', self._sourceLocalId);
+            }
+            return { id: newLocalId, mode: 'local' };
+          })
+          .catch(function (removeError) {
+            localStore.remove('plans', newLocalId);
+            throw removeError;
+          });
+      } else {
+        action = plansUtil
+          .addPlanToCloud(payload, currentId)
+          .then(function (cloudId) {
+            if (!cloudId) {
+              throw new Error('云端未返回记录 ID');
+            }
+            localStore.remove('plans', currentId);
+            self._sourceLocalId = currentId;
+            return { id: cloudId, mode: 'cloud' };
+          });
+      }
+    } catch (syncError) {
+      this._migrating = false;
+      this._saving = false;
+      this.setData({
+        migrating: false,
+        saving: false,
+        manualSaving: false,
+        autoSaveStatus: 'error'
+      });
+      wx.hideLoading();
+      this.showStorageError(syncError);
+      return;
+    }
+
+    return action
+      .then(function (result) {
+        self._planId = result.id;
+        self._migrating = false;
+        self._saving = false;
+        self._dirty = false;
+        self._pendingSave = false;
+        self._pendingManualSave = false;
+        if (result.mode === 'local') {
+          self._sourceLocalId = '';
+        }
+        storageMode.set('plans', result.mode);
+        wx.hideLoading();
+        self.setData({
+          migrating: false,
+          saving: false,
+          manualSaving: false,
+          planId: result.id,
+          storageMode: result.mode,
+          loadError: '',
+          autoSaveStatus: 'saved',
+          lastSavedLabel: currentTimeLabel()
+        });
+        wx.showToast({
+          title: result.mode === 'local' ? '已保存到本地' : '已上传到云端',
+          icon: 'success'
+        });
+      })
+      .catch(function (switchError) {
+        self._migrating = false;
+        self._saving = false;
+        self.setData({
+          migrating: false,
+          saving: false,
+          manualSaving: false,
+          autoSaveStatus: 'error'
+        });
+        wx.hideLoading();
+        if (self._dirty) {
+          self.save({ silent: true });
+        }
+        self.showStorageError(switchError);
+      });
+  },
+
+  showStorageError: function (error) {
+    var message =
+      (error && (error.errMsg || error.message)) ||
+      '请检查网络后重试';
+    if (message.indexOf('collection not exists') > -1) {
+      message =
+        '云数据库集合不存在，请先创建 ' +
+        config.plansCollection +
+        ' 集合';
+    } else if (
+      message.indexOf('permission') > -1 ||
+      message.indexOf('PERMISSION') > -1
+    ) {
+      message =
+        '没有云数据库读写权限，请检查 ' +
+        config.plansCollection +
+        ' 集合权限';
+    }
+    wx.showModal({
+      title: '切换保存位置失败',
+      content: message,
+      showCancel: false,
+      confirmColor: '#0B3D48'
+    });
   },
 
   loadPlan: function (id) {
@@ -889,16 +1272,17 @@ Page({
         var self = this;
         var costs = Array.isArray(plan.costs) && plan.costs.length
           ? plan.costs.map(function (cost) {
-              return {
-                key: costKey(),
+              return decorateCost({
                 name: cost.name || '',
                 amount:
-                  cost.amount === undefined || cost.amount === null
-                    ? ''
-                    : String(cost.amount)
-              };
+                  cost.amountExpr !== undefined && cost.amountExpr !== null && cost.amountExpr !== ''
+                    ? String(cost.amountExpr)
+                    : cost.amount === undefined || cost.amount === null
+                      ? ''
+                      : String(cost.amount)
+              });
             })
-          : [{ key: costKey(), name: '', amount: '' }];
+          : [decorateCost({ name: '', amount: '' })];
 
         var flights = Array.isArray(plan.flights) && plan.flights.length
           ? plan.flights.map(normalizeFlight)
@@ -915,8 +1299,21 @@ Page({
           });
         });
 
-        var bookings = Array.isArray(plan.bookings) && plan.bookings.length
-          ? plan.bookings.map(function (booking) {
+        // 旧版本的 TODO 合并进「预定与待办」清单。
+        var legacyTodos = Array.isArray(plan.todos) ? plan.todos : [];
+        var bookingSource = (Array.isArray(plan.bookings) ? plan.bookings : [])
+          .concat(
+            legacyTodos.map(function (todo) {
+              return {
+                name: todo.text || '',
+                detail: '',
+                done: Boolean(todo.done)
+              };
+            })
+          );
+
+        var bookings = bookingSource.length
+          ? bookingSource.map(function (booking) {
               return {
                 key: itemKey('booking'),
                 name: booking.name || '',
@@ -926,17 +1323,21 @@ Page({
             })
           : [emptyBooking()];
 
-        var todos = Array.isArray(plan.todos) && plan.todos.length
-          ? plan.todos.map(function (todo) {
-              return {
-                key: itemKey('todo'),
-                text: todo.text || '',
-                done: Boolean(todo.done)
-              };
-            })
-          : [emptyTodo()];
+        var itinerary =
+          Array.isArray(plan.itinerary) && plan.itinerary.length
+            ? plan.itinerary.map(function (day) {
+                return {
+                  key: itemKey('day'),
+                  date: day.date || '',
+                  endDate: day.endDate || '',
+                  text: day.text || '',
+                  done: Boolean(day.done)
+                };
+              })
+            : [emptyItinerary()];
 
         self._planId = plan._id;
+        self._sourceLocalId = plan.sourceLocalId || '';
         self.setData({
           loading: false,
           planId: plan._id,
@@ -952,11 +1353,12 @@ Page({
           shop: plan.shop || '',
           flights: flights,
           flightNoOptions: flightNoOptions,
+          itinerary: decorateItinerary(itinerary),
           bookings: bookings,
-          todos: todos,
           costs: costs,
           totalCost: String(totalOf(costs))
         });
+        self.refreshCountdownLabel();
   },
 
   scheduleAutoSave: function () {
@@ -1129,6 +1531,100 @@ Page({
   },
 
   noop: function () {},
+
+  openCalculator: function (event) {
+    var index = Number(event.currentTarget.dataset.index);
+    var cost = this.data.costs[index];
+    if (!cost) {
+      return;
+    }
+    var value = cost.amount || '';
+    var parsed = parseAmountExpression(value);
+    this.setData({
+      calcVisible: true,
+      calcIndex: index,
+      calcTitle: cost.name ? cost.name : '费用金额',
+      calcValue: value,
+      calcPreview:
+        parsed.valid && parsed.value !== null ? String(parsed.value) : '',
+      calcError: Boolean(value) && !parsed.valid
+    });
+  },
+
+  closeCalculator: function () {
+    this.setData({
+      calcVisible: false,
+      calcIndex: -1,
+      calcValue: '',
+      calcPreview: '',
+      calcError: false
+    });
+  },
+
+  onCalcKey: function (event) {
+    var key = String(event.currentTarget.dataset.key || '');
+    var value = this.data.calcValue || '';
+
+    if (key === 'done') {
+      this.commitCalculator();
+      return;
+    }
+    if (key === 'clear') {
+      value = '';
+    } else if (key === 'back') {
+      value = value.slice(0, -1);
+    } else {
+      value += key;
+    }
+
+    var parsed = parseAmountExpression(value);
+    this.setData({
+      calcValue: value,
+      calcPreview:
+        parsed.valid && parsed.value !== null ? String(parsed.value) : '',
+      calcError: Boolean(value) && !parsed.valid
+    });
+  },
+
+  commitCalculator: function () {
+    var index = this.data.calcIndex;
+    var value = this.data.calcValue || '';
+    var parsed = parseAmountExpression(value);
+
+    if (value && (!parsed.valid || parsed.value === null)) {
+      wx.showToast({ title: '算式有误，请检查', icon: 'none' });
+      return;
+    }
+
+    var costs = this.data.costs.slice();
+    if (!costs[index]) {
+      this.closeCalculator();
+      return;
+    }
+
+    costs[index] = Object.assign({}, costs[index], {
+      amount: value,
+      amountValue: parsed.value,
+      amountValid: parsed.valid,
+      amountIsExpression: Boolean(
+        parsed.valid &&
+          parsed.value !== null &&
+          /[+\-*/()]/.test(value)
+      ),
+      amountExpr: parsed.valid ? value : ''
+    });
+
+    this.setData({
+      costs: costs,
+      totalCost: String(totalOf(costs)),
+      calcVisible: false,
+      calcIndex: -1,
+      calcValue: '',
+      calcPreview: '',
+      calcError: false
+    });
+    this.scheduleAutoSave();
+  },
 
   openAirlinePicker: function (event) {
     var index = Number(event.currentTarget.dataset.index);
@@ -1336,7 +1832,7 @@ Page({
       swipe.horizontal = true;
     }
 
-    var maxOffset = -78 * (this._rpx || 0.5);
+    var maxOffset = -88 * (this._rpx || 0.5);
     var offset = Math.max(
       maxOffset,
       Math.min(0, swipe.startOffset + dx)
@@ -1353,7 +1849,7 @@ Page({
       return;
     }
 
-    var maxOffset = -78 * (this._rpx || 0.5);
+    var maxOffset = -88 * (this._rpx || 0.5);
     var flights = this.data.flights.slice();
     var item = flights[swipe.index];
     if (!item) {
@@ -1373,6 +1869,77 @@ Page({
       flights: flights.length ? flights : [emptyFlight()]
     });
     this.scheduleAutoSave();
+  },
+
+  onCostTouchStart: function (event) {
+    var index = Number(event.currentTarget.dataset.index);
+    var touch = event.touches && event.touches[0];
+    if (!touch) {
+      return;
+    }
+
+    var costs = this.data.costs.map(function (item, itemIndex) {
+      if (itemIndex !== index && item.swipeOffset) {
+        return Object.assign({}, item, { swipeOffset: 0 });
+      }
+      return item;
+    });
+    this.setData({ costs: costs });
+
+    this._costSwipe = {
+      index: index,
+      startX: touch.clientX,
+      startY: touch.clientY,
+      startOffset: costs[index].swipeOffset || 0,
+      horizontal: false
+    };
+  },
+
+  onCostTouchMove: function (event) {
+    var swipe = this._costSwipe;
+    var touch = event.touches && event.touches[0];
+    if (!swipe || !touch) {
+      return;
+    }
+
+    var dx = touch.clientX - swipe.startX;
+    var dy = touch.clientY - swipe.startY;
+    if (!swipe.horizontal) {
+      if (Math.abs(dy) > Math.abs(dx)) {
+        return;
+      }
+      if (Math.abs(dx) < 4) {
+        return;
+      }
+      swipe.horizontal = true;
+    }
+
+    var maxOffset = -88 * (this._rpx || 0.5);
+    var offset = Math.max(
+      maxOffset,
+      Math.min(0, swipe.startOffset + dx)
+    );
+    var patch = {};
+    patch['costs[' + swipe.index + '].swipeOffset'] = offset;
+    this.setData(patch);
+  },
+
+  onCostTouchEnd: function () {
+    var swipe = this._costSwipe;
+    this._costSwipe = null;
+    if (!swipe) {
+      return;
+    }
+
+    var maxOffset = -88 * (this._rpx || 0.5);
+    var costs = this.data.costs.slice();
+    var item = costs[swipe.index];
+    if (!item) {
+      return;
+    }
+    item.swipeOffset =
+      item.swipeOffset < maxOffset / 2 ? maxOffset : 0;
+    this.setData({ costs: costs });
   },
 
   onBookingNameInput: function (event) {
@@ -1426,70 +1993,216 @@ Page({
     this.scheduleAutoSave();
   },
 
-  onTodoTextInput: function (event) {
+  onItineraryDateChange: function (event) {
     var index = Number(event.currentTarget.dataset.index);
-    var todos = this.data.todos.slice();
-    if (!todos[index]) {
+    var itinerary = this.data.itinerary.slice();
+    if (!itinerary[index]) {
       return;
     }
-    todos[index].text = event.detail.value;
-    this.setData({ todos: todos });
-    this.scheduleAutoSave();
-  },
-
-  toggleTodo: function (event) {
-    var index = Number(event.currentTarget.dataset.index);
-    var todos = this.data.todos.slice();
-    if (!todos[index]) {
-      return;
-    }
-    todos[index].done = !todos[index].done;
-    this.setData({ todos: todos });
-    this.scheduleAutoSave();
-  },
-
-  addTodo: function () {
-    this.setData({
-      todos: this.data.todos.concat([emptyTodo()])
-    });
-    this.scheduleAutoSave();
-  },
-
-  removeTodo: function (event) {
-    var index = Number(event.currentTarget.dataset.index);
-    var todos = this.data.todos.filter(function (item, itemIndex) {
-      return itemIndex !== index;
-    });
-    this.setData({
-      todos: todos.length ? todos : [emptyTodo()]
-    });
-    this.scheduleAutoSave();
-  },
-
-  onDepartDateChange: function (event) {
     var date = event.detail.value;
-    var patch = {
-      departDate: date
-    };
-    if (this.data.returnDate < date) {
-      patch.returnDate = date;
+    var item = itinerary[index];
+    // 结束日期留空时跟随开始日期；结束日期早于开始日期时一并后移。
+    if (!item.endDate || item.endDate < date) {
+      item.endDate = date;
     }
-    this.setData(patch);
+    item.date = date;
+    this.setData({ itinerary: decorateItinerary(itinerary) });
+    this.refreshCountdownLabel();
     this.scheduleAutoSave();
+  },
+
+  onItineraryEndDateChange: function (event) {
+    var index = Number(event.currentTarget.dataset.index);
+    var itinerary = this.data.itinerary.slice();
+    if (!itinerary[index]) {
+      return;
+    }
+    var endDate = event.detail.value;
+    var item = itinerary[index];
+    if (!item.date) {
+      // 只填了结束日期时，开始日期跟随。
+      item.date = endDate;
+    } else if (endDate < item.date) {
+      // 不允许时间回流，结束日期拉回到开始日期。
+      endDate = item.date;
+    }
+    item.endDate = endDate;
+    this.setData({ itinerary: decorateItinerary(itinerary) });
+    this.refreshCountdownLabel();
+    this.scheduleAutoSave();
+  },
+
+  onItineraryTextInput: function (event) {
+    var index = Number(event.currentTarget.dataset.index);
+    var itinerary = this.data.itinerary.slice();
+    if (!itinerary[index]) {
+      return;
+    }
+    itinerary[index].text = event.detail.value;
+    // 编辑时顺手收起左滑露出的删除按钮。
+    itinerary[index].swipeOffset = 0;
+    this.setData({ itinerary: decorateItinerary(itinerary) });
+    this.scheduleAutoSave();
+  },
+
+  onItineraryTouchStart: function (event) {
+    var index = Number(event.currentTarget.dataset.index);
+    var touch = event.touches && event.touches[0];
+    if (!touch) {
+      return;
+    }
+
+    var itinerary = this.data.itinerary.map(function (item, itemIndex) {
+      if (itemIndex !== index && item.swipeOffset) {
+        return Object.assign({}, item, { swipeOffset: 0 });
+      }
+      return item;
+    });
+    this.setData({ itinerary: itinerary });
+
+    this._itinerarySwipe = {
+      index: index,
+      startX: touch.clientX,
+      startY: touch.clientY,
+      startOffset: itinerary[index].swipeOffset || 0,
+      horizontal: false
+    };
+  },
+
+  onItineraryTouchMove: function (event) {
+    var swipe = this._itinerarySwipe;
+    var touch = event.touches && event.touches[0];
+    if (!swipe || !touch) {
+      return;
+    }
+
+    var dx = touch.clientX - swipe.startX;
+    var dy = touch.clientY - swipe.startY;
+    if (!swipe.horizontal) {
+      if (Math.abs(dy) > Math.abs(dx)) {
+        return;
+      }
+      if (Math.abs(dx) < 4) {
+        return;
+      }
+      swipe.horizontal = true;
+    }
+
+    var maxOffset = -88 * (this._rpx || 0.5);
+    var offset = Math.max(
+      maxOffset,
+      Math.min(0, swipe.startOffset + dx)
+    );
+    var patch = {};
+    patch['itinerary[' + swipe.index + '].swipeOffset'] = offset;
+    this.setData(patch);
+  },
+
+  onItineraryTouchEnd: function () {
+    var swipe = this._itinerarySwipe;
+    this._itinerarySwipe = null;
+    if (!swipe) {
+      return;
+    }
+
+    var maxOffset = -88 * (this._rpx || 0.5);
+    var itinerary = this.data.itinerary.slice();
+    var item = itinerary[swipe.index];
+    if (!item) {
+      return;
+    }
+    item.swipeOffset =
+      item.swipeOffset < maxOffset / 2 ? maxOffset : 0;
+    this.setData({ itinerary: itinerary });
+  },
+
+  toggleItinerary: function (event) {
+    var index = Number(event.currentTarget.dataset.index);
+    var itinerary = this.data.itinerary.slice();
+    if (!itinerary[index]) {
+      return;
+    }
+    itinerary[index].done = !itinerary[index].done;
+    this.setData({ itinerary: decorateItinerary(itinerary) });
+    this.scheduleAutoSave();
+  },
+
+  addItinerary: function () {
+    var itinerary = this.data.itinerary.slice();
+    var last = itinerary[itinerary.length - 1];
+    var nextDate = '';
+    if (last && (last.endDate || last.date)) {
+      nextDate = last.endDate || last.date;
+    }
+    var item = emptyItinerary();
+    if (nextDate) {
+      item.date = nextDate;
+      item.endDate = nextDate;
+    }
+    this.setData({
+      itinerary: decorateItinerary(itinerary.concat([item]))
+    });
+    this.refreshCountdownLabel();
+    this.scheduleAutoSave();
+  },
+
+  removeItinerary: function (event) {
+    var index = Number(event.currentTarget.dataset.index);
+    var itinerary = this.data.itinerary
+      .filter(function (item, itemIndex) {
+        return itemIndex !== index;
+      })
+      .map(function (item) {
+        return Object.assign({}, item, { swipeOffset: 0 });
+      });
+    this.setData({
+      itinerary: decorateItinerary(
+        itinerary.length ? itinerary : [emptyItinerary()]
+      )
+    });
+    this.refreshCountdownLabel();
+    this.scheduleAutoSave();
+  },
+
+  itineraryRange: function () {
+    var dates = [];
+    (this.data.itinerary || []).forEach(function (day) {
+      if (day.date) {
+        dates.push(day.date);
+      }
+      if (day.endDate) {
+        dates.push(day.endDate);
+      }
+    });
+    dates.sort();
+    if (!dates.length) {
+      return null;
+    }
+    return {
+      departDate: dates[0],
+      returnDate: dates[dates.length - 1]
+    };
+  },
+
+  refreshCountdownLabel: function () {
+    var range = this.itineraryRange();
+    var fallbackDate = this.data.today || todayString();
+    var departDate =
+      (range && range.departDate) || this.data.departDate || fallbackDate;
+    var returnDate =
+      (range && range.returnDate) || this.data.returnDate || departDate;
+    var label = plansUtil.getCountdownLabel({
+      departDate: departDate,
+      returnDate: returnDate
+    });
+    if (label !== this.data.countdownLabel) {
+      this.setData({ countdownLabel: label });
+    }
   },
 
   onReturnDateChange: function (event) {
     this.setData({ returnDate: event.detail.value });
-    this.scheduleAutoSave();
-  },
-
-  onDepartTimeChange: function (event) {
-    this.setData({ departTime: event.detail.value });
-    this.scheduleAutoSave();
-  },
-
-  onReturnTimeChange: function (event) {
-    this.setData({ returnTime: event.detail.value });
+    this.refreshCountdownLabel();
     this.scheduleAutoSave();
   },
 
@@ -1504,24 +2217,10 @@ Page({
     this.scheduleAutoSave();
   },
 
-  onCostAmountInput: function (event) {
-    var index = Number(event.currentTarget.dataset.index);
-    var costs = this.data.costs.slice();
-    if (!costs[index]) {
-      return;
-    }
-    costs[index].amount = event.detail.value;
-    this.setData({
-      costs: costs,
-      totalCost: String(totalOf(costs))
-    });
-    this.scheduleAutoSave();
-  },
-
   addCost: function () {
     this.setData({
       costs: this.data.costs.concat([
-        { key: costKey(), name: '', amount: '' }
+        decorateCost({ name: '', amount: '' })
       ])
     });
     this.scheduleAutoSave();
@@ -1531,15 +2230,19 @@ Page({
     var index = Number(event.currentTarget.dataset.index);
     if (this.data.costs.length <= 1) {
       this.setData({
-        costs: [{ key: costKey(), name: '', amount: '' }],
+        costs: [decorateCost({ name: '', amount: '' })],
         totalCost: '0'
       });
       this.scheduleAutoSave();
       return;
     }
-    var costs = this.data.costs.filter(function (item, itemIndex) {
-      return itemIndex !== index;
-    });
+    var costs = this.data.costs
+      .filter(function (item, itemIndex) {
+        return itemIndex !== index;
+      })
+      .map(function (item) {
+        return Object.assign({}, item, { swipeOffset: 0 });
+      });
     this.setData({
       costs: costs,
       totalCost: String(totalOf(costs))
@@ -1551,79 +2254,44 @@ Page({
     if (!this.data.destination.trim()) {
       return '请填写目的地';
     }
-    if (!this.data.departDate || !this.data.returnDate) {
-      return '请选择往返日期';
-    }
-    if (this.data.returnDate < this.data.departDate) {
-      return '返程日期不能早于出发日期';
-    }
-    if (
-      this.data.returnDate === this.data.departDate &&
-      this.data.returnTime < this.data.departTime
-    ) {
-      return '返程时间不能早于出发时间';
-    }
 
     for (var i = 0; i < this.data.costs.length; i += 1) {
       var cost = this.data.costs[i];
       if (!cost.name && !cost.amount) {
         continue;
       }
-      var amount = Number(cost.amount);
-      if (
-        !isFinite(amount) ||
-        amount < 0
-      ) {
-        return '费用金额格式不正确';
+      var parsed = parseAmountExpression(cost.amount);
+      if (!parsed.valid || parsed.value === null) {
+        return '费用金额格式不正确，支持 350*2、120+80 这样的算式';
+      }
+      if (parsed.value < 0) {
+        return '费用金额不能是负数';
       }
     }
     return '';
   },
 
-  save: function (options) {
-    var self = this;
-    var silent = Boolean(options && options.silent);
-
-    if (this._saving) {
-      if (silent) {
-        this._pendingSave = true;
-      }
-      return;
-    }
-
-    if (!this.data.destination.trim()) {
-      if (silent) {
-        this.setData({ autoSaveStatus: 'waiting' });
-      } else {
-        wx.showToast({ title: '请填写目的地', icon: 'none' });
-      }
-      return;
-    }
-
-    var error = this.validate();
-    if (error) {
-      if (silent) {
-        this.setData({ autoSaveStatus: 'error' });
-      } else {
-        wx.showToast({ title: error, icon: 'none' });
-      }
-      return;
-    }
-
-    this._saving = true;
-    this.setData({
-      saving: true,
-      autoSaveStatus: 'saving'
-    });
+  buildPayload: function () {
     var costs = this.data.costs
       .filter(function (cost) {
         return cost.name || cost.amount;
       })
       .map(function (cost) {
-        return {
+        var parsed = parseAmountExpression(cost.amount);
+        var value = parsed.valid && parsed.value !== null ? parsed.value : 0;
+        var isExpression = /[+\-*/()]/.test(
+          String(cost.amount || '')
+            .replace(/[×xX]/g, '*')
+            .replace(/÷/g, '/')
+        );
+        var item = {
           name: String(cost.name || '').trim() || '其他',
-          amount: Number(cost.amount) || 0
+          amount: value
         };
+        if (isExpression) {
+          item.amountExpr = String(cost.amount || '').trim();
+        }
+        return item;
       });
 
     var flights = this.data.flights
@@ -1657,10 +2325,6 @@ Page({
         );
       });
 
-    flights.forEach(function (flight) {
-      saveFlightNoHistory(flight.flightNo);
-    });
-
     var bookings = this.data.bookings
       .filter(function (booking) {
         return booking.name || booking.detail;
@@ -1673,24 +2337,37 @@ Page({
         };
       });
 
-    var todos = this.data.todos
-      .filter(function (todo) {
-        return String(todo.text || '').trim();
+    var itinerary = this.data.itinerary
+      .filter(function (day) {
+        return day.date || String(day.text || '').trim();
       })
-      .map(function (todo) {
+      .map(function (day) {
         return {
-          text: String(todo.text || '').trim(),
-          done: Boolean(todo.done)
+          date: day.date || '',
+          endDate: day.endDate || '',
+          text: String(day.text || '').trim(),
+          done: Boolean(day.done)
         };
+      })
+      .sort(function (a, b) {
+        return (a.date || '') < (b.date || '') ? -1 : 1;
       });
 
-    var payload = {
+    var range = this.itineraryRange();
+    var fallbackDate = this.data.today || todayString();
+    var departDate =
+      (range && range.departDate) || this.data.departDate || fallbackDate;
+    var returnDate =
+      (range && range.returnDate) || this.data.returnDate || departDate;
+
+    return {
       destination: this.data.destination.trim(),
-      departDate: this.data.departDate,
+      departDate: departDate,
       departTime: this.data.departTime,
-      returnDate: this.data.returnDate,
+      returnDate: returnDate,
       returnTime: this.data.returnTime,
       shop: this.data.shop.trim(),
+      itinerary: itinerary,
       flights: flights,
       flightInfo: flights
         .map(function (flight) {
@@ -1712,10 +2389,158 @@ Page({
         })
         .join('\n'),
       bookings: bookings,
-      todos: todos,
       costs: costs,
       totalCost: totalOf(costs)
     };
+  },
+
+  currentPlanForExport: function () {
+    var payload = this.buildPayload();
+    payload._id = this._planId || 'export';
+    payload.storageMode =
+      this._planId && this._planId.indexOf('local_') === 0
+        ? 'local'
+        : 'cloud';
+    return plansUtil.normalizePlan(payload);
+  },
+
+  openExportFormat: function () {
+    if (this.data.exporting) {
+      return;
+    }
+    this.setData({ exportFormatVisible: true });
+  },
+
+  closeExportFormat: function () {
+    if (this.data.exporting) {
+      return;
+    }
+    this.setData({ exportFormatVisible: false });
+  },
+
+  exportAsImage: function () {
+    var self = this;
+    if (this.data.exporting) {
+      return;
+    }
+    this.setData({
+      exportFormatVisible: false,
+      exporting: true
+    });
+
+    tripExport.exportImage(this, this.currentPlanForExport(), function (error) {
+      self.setData({ exporting: false });
+      if (error) {
+        var message =
+          (error && (error.errMsg || error.message)) || '导出失败';
+        var denied = /auth|authorize|deny|album/i.test(message);
+        wx.showModal({
+          title: '导出图片失败',
+          content: denied
+            ? '需要相册权限才能保存图片，请在设置中允许访问相册。'
+            : message,
+          showCancel: denied,
+          confirmText: denied ? '去设置' : '知道了',
+          confirmColor: '#0B3D48',
+          success: function (res) {
+            if (denied && res.confirm) {
+              wx.openSetting({});
+            }
+          }
+        });
+        return;
+      }
+      wx.showToast({ title: '行程图片已保存', icon: 'success' });
+    });
+  },
+
+  exportAsPdf: function () {
+    var self = this;
+    if (this.data.exporting) {
+      return;
+    }
+    this.setData({
+      exportFormatVisible: false,
+      exporting: true
+    });
+
+    tripExport.exportPdf(
+      this,
+      [this.currentPlanForExport()],
+      function (error, filePath) {
+        if (error) {
+          self.setData({ exporting: false });
+          wx.showModal({
+            title: '导出 PDF 失败',
+            content:
+              (error && (error.errMsg || error.message)) || '请稍后重试',
+            showCancel: false,
+            confirmColor: '#0B3D48'
+          });
+          return;
+        }
+        tripExport.openPdf(filePath, function (openError) {
+          self.setData({ exporting: false });
+          if (openError) {
+            wx.showModal({
+              title: 'PDF 已生成',
+              content: '文件已生成但无法直接打开，可以稍后在微信中转发。',
+              showCancel: false,
+              confirmColor: '#0B3D48'
+            });
+          }
+        });
+      }
+    );
+  },
+
+  save: function (options) {
+    var self = this;
+    var silent = Boolean(options && options.silent);
+
+    if (this._saving) {
+      // 自动保存进行中时，用户刚好点了保存，等这一轮结束再补一次手动保存。
+      if (silent) {
+        this._pendingSave = true;
+      } else {
+        this._pendingSave = true;
+        this._pendingManualSave = true;
+      }
+      return;
+    }
+
+    if (!this.data.destination.trim()) {
+      if (silent) {
+        this.setData({ autoSaveStatus: 'waiting' });
+      } else {
+        wx.showToast({ title: '请填写目的地', icon: 'none' });
+      }
+      return;
+    }
+
+    var error = this.validate();
+    if (error) {
+      if (silent) {
+        this.setData({ autoSaveStatus: 'error' });
+      } else {
+        wx.showToast({ title: error, icon: 'none' });
+      }
+      return;
+    }
+
+    this._saving = true;
+    this.setData({
+      // saving 表示“正在保存”，用于内部状态；
+      // manualSaving 只给底部按钮用，自动保存不改变按钮，避免按钮反复闪烁。
+      saving: true,
+      manualSaving: !silent,
+      autoSaveStatus: 'saving'
+    });
+    var payload = this.buildPayload();
+
+    payload.flights.forEach(function (flight) {
+      saveFlightNoHistory(flight.flightNo);
+    });
 
     if (this.data.storageMode === 'local') {
       var saved;
@@ -1728,6 +2553,7 @@ Page({
         this._saving = false;
         this.setData({
           saving: false,
+          manualSaving: false,
           autoSaveStatus: 'error'
         });
         if (!silent) {
@@ -1746,6 +2572,7 @@ Page({
       this.setData({
         planId: saved._id,
         saving: false,
+        manualSaving: false,
         loadError: '',
         autoSaveStatus: 'saved',
         lastSavedLabel: currentTimeLabel()
@@ -1754,6 +2581,13 @@ Page({
         wx.showToast({ title: '计划已保存到本地', icon: 'success' });
       }
       self._dirty = false;
+      if (self._pendingSave) {
+        self._pendingSave = false;
+        self._dirty = true;
+        var pendingManualLocal = self._pendingManualSave;
+        self._pendingManualSave = false;
+        self.save({ silent: !pendingManualLocal });
+      }
       return;
     }
 
@@ -1777,6 +2611,7 @@ Page({
         self._saving = false;
         self.setData({
           saving: false,
+          manualSaving: false,
           loadError: '',
           autoSaveStatus: 'saved',
           lastSavedLabel: currentTimeLabel()
@@ -1789,7 +2624,9 @@ Page({
         if (self._pendingSave) {
           self._pendingSave = false;
           self._dirty = true;
-          self.save({ silent: true });
+          var pendingManual = self._pendingManualSave;
+          self._pendingManualSave = false;
+          self.save({ silent: !pendingManual });
         } else {
           self._dirty = false;
         }
@@ -1798,6 +2635,7 @@ Page({
         self._saving = false;
         self.setData({
           saving: false,
+          manualSaving: false,
           autoSaveStatus: 'error'
         });
         if (!silent) {
@@ -1815,7 +2653,7 @@ Page({
 
   removePlan: function () {
     var self = this;
-    if (!this._planId || this.data.deleting) {
+    if (!this._planId || this.data.deleting || this._migrating) {
       return;
     }
 

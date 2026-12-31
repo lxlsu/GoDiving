@@ -45,8 +45,8 @@
 
     <view class="form-card">
       <view class="section-label">
-        <text class="section-label-main">潜店资料与装备</text>
-        <text class="section-label-en">DIVE SHOP & GEAR</text>
+        <text class="section-label-main">潜水员资料</text>
+        <text class="section-label-en">DIVER INFO</text>
       </view>
 
       <view class="two-col">
@@ -73,6 +73,45 @@
           />
         </view>
       </view>
+
+      <view class="two-col">
+        <view class="field field-half">
+          <text class="field-label">潜水员等级</text>
+          <input
+            class="text-input"
+            value="{{diverLevel}}"
+            data-field="diverLevel"
+            placeholder="例如：AOW"
+            placeholder-class="input-placeholder"
+            bindinput="onFieldInput"
+          />
+        </view>
+        <view class="field field-half">
+          <text class="field-label">证书号</text>
+          <input
+            class="text-input"
+            value="{{certificationNumber}}"
+            data-field="certificationNumber"
+            placeholder="潜水证书编号"
+            placeholder-class="input-placeholder"
+            bindinput="onFieldInput"
+          />
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">潜水瓶数</text>
+        <input
+          class="text-input"
+          type="number"
+          value="{{diveBottles}}"
+          data-field="diveBottles"
+          placeholder="总瓶数"
+          placeholder-class="input-placeholder"
+          bindinput="onFieldInput"
+        />
+      </view>
+      <text class="field-help">潜水瓶数默认取水肺日志总瓶数，可手动修改。</text>
 
       <view class="two-col">
         <view class="field field-half">
@@ -109,70 +148,6 @@
 
       <view class="two-col">
         <view class="field field-half">
-          <text class="field-label">潜水员等级</text>
-          <input
-            class="text-input"
-            value="{{diverLevel}}"
-            data-field="diverLevel"
-            placeholder="例如：AOW"
-            placeholder-class="input-placeholder"
-            bindinput="onFieldInput"
-          />
-        </view>
-        <view class="field field-half">
-          <text class="field-label">潜水瓶数</text>
-          <input
-            class="text-input"
-            type="number"
-            value="{{diveBottles}}"
-            data-field="diveBottles"
-            placeholder="总瓶数"
-            placeholder-class="input-placeholder"
-            bindinput="onFieldInput"
-          />
-        </view>
-      </view>
-      <text class="field-help">潜水瓶数默认取水肺日志总瓶数，可手动修改。</text>
-
-      <view class="field">
-        <text class="field-label">证书号</text>
-        <input
-          class="text-input"
-          value="{{certificationNumber}}"
-          data-field="certificationNumber"
-          placeholder="潜水证书编号"
-          placeholder-class="input-placeholder"
-          bindinput="onFieldInput"
-        />
-      </view>
-
-      <view class="switch-row">
-        <view>
-          <text class="switch-title">是否近视</text>
-          <text class="switch-desc">配面镜或潜店登记时会用到</text>
-        </view>
-        <switch
-          class="profile-switch"
-          checked="{{isMyopic}}"
-          color="#0B5661"
-          bindchange="onMyopiaToggle"
-        />
-      </view>
-
-      <view wx:if="{{isMyopic}}" class="field">
-        <text class="field-label">近视度数</text>
-        <input
-          class="text-input"
-          value="{{myopiaDegree}}"
-          data-field="myopiaDegree"
-          placeholder="例如：左 350 / 右 400"
-          placeholder-class="input-placeholder"
-          bindinput="onFieldInput"
-        />
-      </view>
-
-      <view class="two-col">
-        <view class="field field-half">
           <text class="field-label">脚尺码</text>
           <input
             class="text-input"
@@ -201,89 +176,73 @@
         </view>
       </view>
 
-      <view class="field">
-        <text class="field-label">上次潜水日期</text>
-        <picker
-          class="date-picker"
-          mode="date"
-          value="{{lastDiveDate}}"
-          start="1950-01-01"
-          end="{{today}}"
-          bindchange="onLastDiveDateChange"
-        >
-          <view class="date-picker-inner">
-            <text class="{{lastDiveDate ? 'date-value' : 'date-placeholder'}}">{{lastDiveDate || '选择日期'}}</text>
-            <text class="date-caret">⌄</text>
-          </view>
-        </picker>
+      <view class="switch-row">
+        <view>
+          <text class="switch-title">是否近视</text>
+          <text class="switch-desc">配面镜或潜店登记时会用到</text>
+        </view>
+        <switch
+          class="profile-switch"
+          checked="{{isMyopic}}"
+          color="#0B5661"
+          bindchange="onMyopiaToggle"
+        />
       </view>
 
-      <view class="field field-last">
-        <text class="field-label">上次潜水地点</text>
+      <view wx:if="{{isMyopic}}" class="field">
+        <text class="field-label">近视度数</text>
         <input
           class="text-input"
-          value="{{lastDiveLocation}}"
-          data-field="lastDiveLocation"
-          placeholder="例如：菲律宾 · 图巴塔哈"
+          value="{{myopiaDegree}}"
+          data-field="myopiaDegree"
+          placeholder="例如：左 350 / 右 400"
           placeholder-class="input-placeholder"
           bindinput="onFieldInput"
         />
       </view>
 
       <view class="two-col">
-        <view class="field field-hotel">
-          <text class="field-label">酒店</text>
+        <view class="field field-half field-last">
+          <text class="field-label">上次潜水日期</text>
+          <picker
+            class="date-picker"
+            mode="date"
+            value="{{lastDiveDate}}"
+            start="1950-01-01"
+            end="{{today}}"
+            bindchange="onLastDiveDateChange"
+          >
+            <view class="date-picker-inner">
+              <text class="{{lastDiveDate ? 'date-value' : 'date-placeholder'}}">{{lastDiveDate || '选择日期'}}</text>
+              <text class="date-caret">⌄</text>
+            </view>
+          </picker>
+        </view>
+        <view class="field field-half field-last">
+          <text class="field-label">上次潜水地点</text>
           <input
             class="text-input"
-            value="{{hotel}}"
-            data-field="hotel"
-            placeholder="入住酒店名称"
+            value="{{lastDiveLocation}}"
+            data-field="lastDiveLocation"
+            placeholder="例如：图巴塔哈"
             placeholder-class="input-placeholder"
             bindinput="onFieldInput"
           />
         </view>
-        <view class="field field-room">
-          <text class="field-label">房间号</text>
-          <input
-            class="text-input"
-            value="{{roomNumber}}"
-            data-field="roomNumber"
-            placeholder="8206"
-            placeholder-class="input-placeholder"
-            bindinput="onFieldInput"
-          />
-        </view>
       </view>
+    </view>
 
-      <view class="field">
-        <text class="field-label">航班信息</text>
-        <input
-          class="text-input"
-          value="{{flightInfo}}"
-          data-field="flightInfo"
-          placeholder="例如：HX 123 / 2026-12-20 往返帕劳"
-          placeholder-class="input-placeholder"
-          bindinput="onFieldInput"
-        />
-      </view>
-
-      <view class="field">
-        <text class="field-label">行程项目</text>
-        <input
-          class="text-input"
-          value="{{itinerary}}"
-          data-field="itinerary"
-          placeholder="例如：12/21-12/25 Fun Dive"
-          placeholder-class="input-placeholder"
-          bindinput="onFieldInput"
-        />
-      </view>
-
-      <view class="section-divider">
-        <text class="subsection-title">装备</text>
-        <text class="subsection-en">GEAR</text>
+    <view class="form-card gear-card">
+      <view class="section-label">
+        <text class="section-label-main">装备</text>
+        <text class="section-label-en">GEAR</text>
       </view>
       <text class="equipment-note">「有」表示是否已有；「携带」表示本次是否带。设为“无”时自动视为需要租赁，且不能携带。</text>
+
+      <view wx:if="{{equipmentSummary.owned || equipmentSummary.rental}}" class="equipment-summary">
+        <text class="equipment-summary-item">已有 {{equipmentSummary.owned}} 件</text>
+        <text wx:if="{{equipmentSummary.rental}}" class="equipment-summary-item equipment-summary-rental">需租赁 {{equipmentSummary.rental}} 件</text>
+      </view>
 
       <view class="equipment-list">
         <view class="equipment-item" wx:for="{{equipmentFields}}" wx:key="key">
@@ -291,6 +250,8 @@
             <view class="equipment-name-row">
               <text class="equipment-label">{{item.label}}</text>
               <text wx:if="{{!equipmentMeta[item.key].configured}}" class="equipment-unset">未设置</text>
+              <text wx:elif="{{equipmentMeta[item.key].owned}}" class="equipment-owned">已有</text>
+              <text wx:else class="equipment-rental">需租赁</text>
             </view>
             <view class="equipment-flags">
               <view class="equipment-flag">
@@ -365,16 +326,14 @@
     <view class="profile-actions">
       <button class="recognize-button" hover-class="export-button-hover" bindtap="goShopForm">
         <text>识别潜店表格并填写</text>
-        <text class="recognize-arrow">→</text>
       </button>
       <button
-        class="save-button {{saving ? 'save-button-disabled' : ''}}"
+        class="save-button {{manualSaving ? 'save-button-disabled' : ''}}"
         hover-class="save-button-hover"
-        disabled="{{saving}}"
+        disabled="{{manualSaving}}"
         bindtap="save"
       >
-        <text>{{saving ? '正在保存…' : '保存潜水档案'}}</text>
-        <text wx:if="{{!saving}}" class="save-arrow">→</text>
+        <text>{{manualSaving ? '正在保存…' : '保存潜水档案'}}</text>
       </button>
       <button
         class="export-button"

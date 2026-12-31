@@ -17,7 +17,7 @@
 
 .shop-kicker {
   display: block;
-  font-size: 18rpx;
+  font-size: 24rpx;
   letter-spacing: 5rpx;
   color: #987f56;
 }
@@ -35,7 +35,7 @@
 .shop-sub {
   display: block;
   margin-top: 14rpx;
-  font-size: 23rpx;
+  font-size: 26rpx;
   line-height: 1.7;
   color: #6d817a;
 }
@@ -45,8 +45,8 @@
   flex-direction: column;
   align-items: center;
   padding: 80rpx 0;
-  font-size: 22rpx;
-  color: #8b9d96;
+  font-size: 26rpx;
+  color: #566b63;
 }
 
 .loading-ring {
@@ -83,23 +83,23 @@
   border: 2rpx solid rgba(164, 86, 63, 0.3);
   border-radius: 50%;
   font-family: Georgia, serif;
-  font-size: 34rpx;
+  font-size: 36rpx;
   line-height: 62rpx;
   color: #a05b48;
 }
 
 .missing-title {
   font-family: "Songti SC", Georgia, serif;
-  font-size: 34rpx;
+  font-size: 36rpx;
   font-weight: 600;
   color: #294d4e;
 }
 
 .missing-desc {
   margin: 14rpx 0 28rpx;
-  font-size: 21rpx;
+  font-size: 26rpx;
   line-height: 1.7;
-  color: #7d9189;
+  color: #4f645c;
 }
 
 .form-card {
@@ -119,16 +119,16 @@
 
 .section-label-main {
   font-family: "Songti SC", Georgia, serif;
-  font-size: 30rpx;
+  font-size: 32rpx;
   font-weight: 600;
   color: #274c4e;
 }
 
 .section-label-en {
   margin-left: 14rpx;
-  font-size: 13rpx;
+  font-size: 22rpx;
   letter-spacing: 2rpx;
-  color: #a1957c;
+  color: #8a7a59;
 }
 
 .form-textarea {
@@ -139,14 +139,14 @@
   border: 1rpx solid rgba(16, 42, 46, 0.09);
   border-radius: 16rpx;
   background: #f5f2e9;
-  font-size: 23rpx;
+  font-size: 26rpx;
   line-height: 1.8;
   color: #244a4c;
 }
 
 .form-placeholder {
   color: #b0bbb5;
-  font-size: 21rpx;
+  font-size: 26rpx;
   line-height: 1.8;
 }
 
@@ -156,12 +156,16 @@
 }
 
 .source-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex: 1;
-  padding: 14rpx 0;
+  min-height: 84rpx;
+  padding: 18rpx 0;
   border: 1rpx solid rgba(11, 86, 97, 0.16);
   border-radius: 14rpx;
   text-align: center;
-  font-size: 20rpx;
+  font-size: 24rpx;
   color: #436f6a;
   background: #f7f3e8;
 }
@@ -172,23 +176,23 @@
 
 .source-tip {
   margin-top: 14rpx;
-  font-size: 18rpx;
+  font-size: 24rpx;
   line-height: 1.7;
-  color: #99a8a1;
+  color: #566b63;
 }
 
 .parse-button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   width: 100%;
-  height: 88rpx;
+  height: 96rpx;
   margin-top: 20rpx;
   padding: 0 28rpx;
   border-radius: 16rpx;
   background: #0b3d48;
   font-family: "Songti SC", Georgia, serif;
-  font-size: 25rpx;
+  font-size: 28rpx;
   letter-spacing: 2rpx;
   color: #f7ead2;
 }
@@ -199,11 +203,6 @@
 
 .parse-button-hover {
   opacity: 0.9;
-}
-
-.parse-arrow {
-  font-family: Georgia, serif;
-  font-size: 30rpx;
 }
 
 .result-card {
@@ -223,16 +222,16 @@
 
 .result-kicker {
   display: block;
-  font-size: 13rpx;
+  font-size: 22rpx;
   letter-spacing: 2rpx;
-  color: #9b8a67;
+  color: #8a7a59;
 }
 
 .result-title {
   display: block;
   margin-top: 4rpx;
   font-family: "Songti SC", Georgia, serif;
-  font-size: 32rpx;
+  font-size: 34rpx;
   font-weight: 600;
   color: #244a4c;
 }
@@ -241,7 +240,7 @@
   padding: 8rpx 14rpx;
   border-radius: 999rpx;
   background: #f5e8df;
-  font-size: 17rpx;
+  font-size: 22rpx;
   color: #a05b48;
 }
 
@@ -258,8 +257,8 @@
 }
 
 .requirement-label {
-  flex: 0 0 210rpx;
-  font-size: 21rpx;
+  flex: 0 0 236rpx;
+  font-size: 26rpx;
   line-height: 1.6;
   color: #6b8179;
 }
@@ -267,7 +266,7 @@
 .requirement-value {
   flex: 1;
   min-width: 0;
-  font-size: 22rpx;
+  font-size: 26rpx;
   line-height: 1.6;
   color: #1f4749;
   text-align: right;
@@ -283,7 +282,7 @@
   padding: 14rpx 16rpx;
   border-radius: 12rpx;
   background: #f8f0e7;
-  font-size: 19rpx;
+  font-size: 24rpx;
   color: #9e654d;
 }
 
@@ -297,9 +296,9 @@
 .unmatched-title,
 .unmatched-tip {
   display: block;
-  font-size: 18rpx;
+  font-size: 24rpx;
   line-height: 1.7;
-  color: #8b9b94;
+  color: #566b63;
 }
 
 .unmatched-list {
@@ -310,10 +309,10 @@
 
 .unmatched-chip {
   margin: 0 8rpx 8rpx 0;
-  padding: 6rpx 12rpx;
+  padding: 8rpx 14rpx;
   border-radius: 999rpx;
   background: #f1ede2;
-  font-size: 17rpx;
+  font-size: 22rpx;
   color: #6e817a;
 }
 
@@ -325,9 +324,9 @@
 .copy-button,
 .export-button {
   flex: 1;
-  height: 76rpx;
+  height: 88rpx;
   border-radius: 14rpx;
-  font-size: 21rpx;
+  font-size: 26rpx;
 }
 
 .copy-button::after,
@@ -362,6 +361,26 @@
   opacity: 0.9;
 }
 
+.primary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 96rpx;
+  margin-top: 10rpx;
+  border: 1rpx solid rgba(215, 184, 125, 0.42);
+  border-radius: 18rpx;
+  background: linear-gradient(135deg, #0c4d5a 0%, #073b4c 100%);
+  box-shadow: 0 16rpx 34rpx rgba(5, 47, 58, 0.16);
+  font-size: 28rpx;
+  letter-spacing: 1rpx;
+  color: #fbf0d9;
+}
+
+.primary-button::after {
+  border: 0;
+}
+
 .result-preview {
   margin-top: 20rpx;
   padding: 18rpx;
@@ -372,15 +391,15 @@
 .preview-label {
   display: block;
   margin-bottom: 8rpx;
-  font-size: 16rpx;
+  font-size: 22rpx;
   letter-spacing: 1rpx;
-  color: #97a69f;
+  color: #566b63;
 }
 
 .preview-text {
   display: block;
   font-family: Georgia, "Songti SC", serif;
-  font-size: 20rpx;
+  font-size: 24rpx;
   line-height: 1.9;
   color: #42625e;
   white-space: pre-wrap;
@@ -392,9 +411,9 @@
   align-items: flex-start;
   margin-top: 24rpx;
   padding: 0 4rpx;
-  font-size: 19rpx;
+  font-size: 24rpx;
   line-height: 1.7;
-  color: #91a099;
+  color: #566b63;
 }
 
 .privacy-dot {

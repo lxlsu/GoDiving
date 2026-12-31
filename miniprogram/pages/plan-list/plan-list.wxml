@@ -4,6 +4,12 @@
     <text class="plans-kicker">DIVE PLANS</text>
     <text class="plans-title">潜水计划</text>
     <text class="plans-sub">可以保存多条行程，下一次潜水会自动显示最近的一条。</text>
+    <view
+      wx:if="{{plans.length && !loading && !selecting}}"
+      class="plans-export-link"
+      hover-class="export-plans-hover"
+      bindtap="startSelect"
+    >批量导出</view>
   </view>
 
   <view wx:if="{{loading}}" class="loading-block">
@@ -18,6 +24,21 @@
   </view>
 
   <block wx:else>
+    <view
+      wx:if="{{localPlanCount && !selecting}}"
+      class="local-plans-banner"
+    >
+      <view class="local-plans-copy">
+        <text class="local-plans-title">{{localPlanCount}} 份计划只保存在本机</text>
+        <text class="local-plans-desc">上传后可在其他设备查看，成功后移除本机副本</text>
+      </view>
+      <view
+        class="local-plans-upload {{uploadingLocal ? 'local-plans-upload-busy' : ''}}"
+        hover-class="local-plans-upload-hover"
+        bindtap="uploadLocalPlans"
+      >{{uploadingLocal ? '上传中…' : '上传到云端'}}</view>
+    </view>
+
     <view wx:if="{{plans.length}}" class="plan-list">
       <view
         class="plan-card {{item.isPast ? 'plan-card-past' : ''}}"
@@ -40,26 +61,65 @@
           <text class="plan-cost">{{item.costLabel}}</text>
         </view>
 
+        <view wx:if="{{item.isNext && item.countdownLabel}}" class="plan-next-countdown">
+          <text class="plan-next-countdown-label">{{item.countdownLabel === '行程中' ? '当前行程' : '下次出发'}}</text>
+          <text class="plan-next-countdown-value">{{item.countdownLabel}}</text>
+        </view>
+
         <view class="plan-meta-row">
           <text class="plan-date">{{item.dateRangeLabel}}</text>
           <text wx:if="{{item.shop}}" class="plan-shop">{{item.shop}}</text>
         </view>
 
-        <view wx:if="{{item.flights.length}}" class="plan-flight-list">
-          <view class="plan-flight-row" wx:for="{{item.flights}}" wx:key="index" wx:for-item="flight">
-            <view class="plan-flight-top">
-              <text class="plan-flight-no">{{flight.carrierLabel || '—'}}</text>
-              <text class="plan-flight-duration">{{flight.duration || '—'}}</text>
-            </view>
-            <view class="plan-flight-bottom">
-              <text class="plan-flight-route">{{flight.from || '—'}} → {{flight.to || '—'}}</text>
-              <text class="plan-flight-time">起飞 {{flight.dateTimeShort || '—'}}</text>
-              <text class="plan-flight-arrival">到达 {{flight.arrivalDateTimeShort || '—'}}</text>
-            </view>
+        <view wx:if="{{item.taskSummary}}" class="plan-task-summary">{{item.taskSummary}}</view>
+
+        <view
+          wx:if="{{item.hasDetails && !selecting}}"
+          class="plan-detail-toggle"
+          data-index="{{index}}"
+          catchtap="togglePlanDetail"
+          hover-class="plan-detail-toggle-hover"
+        >
+          <text>{{item.expanded ? '收起详情' : '展开日程、航班与费用'}}</text>
+          <text class="plan-detail-caret">{{item.expanded ? '⌃' : '⌄'}}</text>
+        </view>
+
+        <block wx:if="{{item.expanded}}">
+        <view wx:if="{{item.itinerary.length}}" class="plan-day-list">
+          <view class="plan-day-row" wx:for="{{item.itinerary}}" wx:key="index" wx:for-item="day">
+            <text class="plan-day-label">{{day.dayLabel || '—'}}</text>
+            <text class="plan-day-text">{{day.text || '—'}}</text>
           </view>
         </view>
 
-        <view wx:if="{{item.taskSummary}}" class="plan-task-summary">{{item.taskSummary}}</view>
+        <view wx:if="{{item.flights.length}}" class="plan-flight-list">
+          <view class="plan-flight-row" wx:for="{{item.flights}}" wx:key="index" wx:for-item="flight">
+            <view class="plan-flight-carrier">
+              <text class="plan-flight-no">{{flight.carrierLabel || '航班待定'}}</text>
+              <text wx:if="{{flight.duration}}" class="plan-flight-duration">{{flight.duration}}</text>
+            </view>
+
+            <view class="plan-flight-leg">
+              <view class="plan-flight-point">
+                <text class="plan-flight-clock">{{flight.departClock || '--:--'}}</text>
+                <text class="plan-flight-day">{{flight.departDay || '—'}}</text>
+                <text class="plan-flight-place">{{flight.from || '出发地待定'}}</text>
+              </view>
+
+              <view class="plan-flight-axis">
+                <view class="plan-flight-line"></view>
+                <view class="plan-flight-arrowhead"></view>
+                <text wx:if="{{flight.dayLabel}}" class="plan-flight-daytag">{{flight.dayLabel}}</text>
+              </view>
+
+              <view class="plan-flight-point plan-flight-point-end">
+                <text class="plan-flight-clock">{{flight.arrivalClock || '--:--'}}</text>
+                <text class="plan-flight-day">{{flight.arrivalDay || '—'}}</text>
+                <text class="plan-flight-place">{{flight.to || '抵达地待定'}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
 
         <view wx:if="{{item.costs.length}}" class="plan-costs">
           <text
@@ -67,8 +127,9 @@
             wx:for="{{item.costs}}"
             wx:key="name"
             wx:for-item="cost"
-          >{{cost.name}} ¥{{cost.amount}}</text>
+          >{{cost.name}} {{cost.amountExpr ? cost.amountExpr + ' = ¥' + cost.amount : '¥' + cost.amount}}</text>
         </view>
+        </block>
       </view>
     </view>
 
@@ -81,28 +142,61 @@
     <view wx:if="{{selecting}}" class="selection-bar">
       <text class="selection-count">已选 {{selectedCount}} 份计划</text>
       <view class="selection-actions">
-        <button class="selection-cancel" bindtap="cancelSelect">取消</button>
+        <button class="selection-cancel" hover-class="button-hover" bindtap="cancelSelect">取消</button>
         <button
           class="selection-export {{selectedCount ? '' : 'selection-export-disabled'}}"
+          hover-class="button-hover"
           disabled="{{!selectedCount || exporting}}"
           bindtap="exportSelected"
-        >{{exporting ? '正在导出…' : '导出选中'}}</button>
+        >{{exporting ? '正在导出…' : '选择导出方式'}}</button>
       </view>
     </view>
 
-    <view wx:else class="plans-actions">
-      <button
-        wx:if="{{plans.length}}"
-        class="export-plans-button"
-        hover-class="export-plans-hover"
-        bindtap="startSelect"
-      >选择导出</button>
-      <button class="add-plan-button" hover-class="add-plan-hover" bindtap="addPlan">
-        <text>新建潜水计划</text>
-        <text class="add-plan-arrow">→</text>
-      </button>
+    <view wx:if="{{!selecting}}" class="fab" hover-class="fab-hover" bindtap="addPlan">
+      <text class="fab-plus">＋</text>
+      <text class="fab-text">新建计划</text>
     </view>
 
     <view class="plans-bottom-space"></view>
   </block>
+
+  <canvas
+    canvas-id="tripExportCanvas"
+    class="export-canvas"
+    style="width: 750px; height: {{exportCanvasHeight}}px;"
+  ></canvas>
+
+  <view wx:if="{{exportFormatVisible}}" class="export-mask" bindtap="closeExportFormat">
+    <view class="export-panel" catchtap="noop">
+      <view class="export-panel-head">
+        <text class="export-panel-title">导出为</text>
+        <text class="export-panel-close" bindtap="closeExportFormat">×</text>
+      </view>
+      <text class="export-panel-sub">已选 {{selectedCount}} 份计划</text>
+
+      <view class="export-option" bindtap="exportAsImage">
+        <view class="export-option-main">
+          <text class="export-option-title">图片</text>
+          <text class="export-option-desc">生成行程海报，保存到手机相册</text>
+        </view>
+        <text class="export-option-arrow">→</text>
+      </view>
+
+      <view class="export-option" bindtap="exportAsPdf">
+        <view class="export-option-main">
+          <text class="export-option-title">PDF</text>
+          <text class="export-option-desc">每份计划一页，可打开并转发</text>
+        </view>
+        <text class="export-option-arrow">→</text>
+      </view>
+
+      <view class="export-option" bindtap="exportAsText">
+        <view class="export-option-main">
+          <text class="export-option-title">文本</text>
+          <text class="export-option-desc">纯文字，方便粘贴到聊天</text>
+        </view>
+        <text class="export-option-arrow">→</text>
+      </view>
+    </view>
+  </view>
 </view>
